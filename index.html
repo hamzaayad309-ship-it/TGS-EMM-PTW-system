@@ -749,6 +749,11 @@
       return isSystemAdmin(user) || user.role === 'ADMIN';
     }
 
+    function canViewAllPermits(user = currentUser) {
+      if (!user) return false;
+      return isSystemAdmin(user) || user.role === 'ADMIN';
+    }
+
     const I18N = {
       en: {
         brandTitle: 'Work Permit System',
@@ -1514,7 +1519,7 @@
 
       currentUser = found;
       localStorage.setItem(SESSION_KEY, JSON.stringify({ id: found.id, username: found.username }));
-      activeTab = isSystemAdmin(found) ? 'all' : 'my';
+      activeTab = canViewAllPermits(found) ? 'all' : 'my';
       enterAppShell();
     }
 
@@ -1543,6 +1548,7 @@
 
       const sysAdmin = isSystemAdmin(currentUser);
       const allowRegistry = canViewRegistry(currentUser);
+      const allowAllPermits = canViewAllPermits(currentUser);
       document.getElementById('header-user-name').textContent = currentUser.fullName;
       document.getElementById('header-user-role').textContent = sysAdmin ? 'SYSTEM ADMIN' : currentUser.role;
       document.getElementById('header-avatar').textContent = (currentUser.fullName || 'U').charAt(0).toUpperCase();
@@ -1555,15 +1561,15 @@
         tabRegistryEl.style.display = allowRegistry ? '' : 'none';
       }
       if (tabAllEl) {
-        tabAllEl.classList.toggle('hidden', !sysAdmin);
-        tabAllEl.style.display = sysAdmin ? '' : 'none';
+        tabAllEl.classList.toggle('hidden', !allowAllPermits);
+        tabAllEl.style.display = allowAllPermits ? '' : 'none';
       }
       if (tabAdminEl) {
         tabAdminEl.classList.toggle('hidden', !sysAdmin);
         tabAdminEl.style.display = sysAdmin ? '' : 'none';
       }
 
-      if ((!sysAdmin && (activeTab === 'all' || activeTab === 'admin')) || (!allowRegistry && activeTab === 'registry')) {
+      if ((!sysAdmin && activeTab === 'admin') || (!allowAllPermits && activeTab === 'all') || (!allowRegistry && activeTab === 'registry')) {
         activeTab = 'my';
       }
 
@@ -1582,15 +1588,15 @@
     function switchTab(tab) {
       const sysAdmin = isSystemAdmin(currentUser);
       const allowRegistry = canViewRegistry(currentUser);
-      if ((!sysAdmin && (tab === 'all' || tab === 'admin')) || (!allowRegistry && tab === 'registry')) {
+      const allowAllPermits = canViewAllPermits(currentUser);
+      if ((!sysAdmin && tab === 'admin') || (!allowAllPermits && tab === 'all') || (!allowRegistry && tab === 'registry')) {
         tab = 'my';
       }
       activeTab = tab;
       ['my', 'incoming', 'registry', 'all', 'admin'].forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
         if (!btn) return;
-        const isSysAdminOnly = (t === 'all' || t === 'admin');
-        if ((isSysAdminOnly && !sysAdmin) || (t === 'registry' && !allowRegistry)) {
+        if ((t === 'admin' && !sysAdmin) || (t === 'all' && !allowAllPermits) || (t === 'registry' && !allowRegistry)) {
           btn.classList.add('hidden');
           btn.style.display = 'none';
           return;
@@ -2244,7 +2250,7 @@
       let baseList = [];
       if (activeTab === 'incoming') {
         baseList = incomingList;
-      } else if (activeTab === 'all' && sysAdmin) {
+      } else if (activeTab === 'all' && canViewAllPermits(currentUser)) {
         baseList = [...permits];
       } else {
         baseList = permits.filter(p =>
