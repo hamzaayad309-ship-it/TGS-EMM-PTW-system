@@ -2558,15 +2558,26 @@
         ? logs.map(l => `
             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
               <div class="flex items-center justify-between text-[11px] text-slate-500 font-bold">
-                <span>👤 ${escapeHtml(l.actor)}</span>
-                <span>🕒 ${formatDateTime(l.ts)}</span>
+                <span>👷 ${escapeHtml(l.actor || 'System')}</span>
+                <span>${formatDateTime(l.ts)}</span>
               </div>
-              <p class="text-slate-800 font-semibold">${escapeHtml(l.action)}</p>
-              ${l.signature ? `<img src="${l.signature}" class="h-14 bg-white border border-slate-200 rounded-xl p-1" alt="Digital Signature" />` : ''}
+              <div class="text-xs font-semibold text-slate-800">${escapeHtml(l.action || '')}</div>
+              ${l.signature ? `<img src="${l.signature}" alt="Handover Signature" class="mt-1 max-h-16 rounded-xl border border-slate-200 bg-white p-1" />` : ''}
             </div>
           `).join('')
-        : '<p class="text-slate-400 text-center py-4">No audit entries recorded.</p>';
+        : '<p class="text-slate-400 text-center py-6">No audit log entries recorded for this permit.</p>';
       openModal('audit-modal');
+    }
+
+    function getExporterDisplayName() {
+      if (!currentUser) return 'System User';
+      const full = (currentUser.fullName || '').trim();
+      const uname = (currentUser.username || '').trim();
+      if (!full) return uname || 'System User';
+      if (!uname || full.toLowerCase() === uname.toLowerCase() || full.toLowerCase().includes(`(${uname.toLowerCase()})`)) {
+        return full;
+      }
+      return `${full} (${uname})`;
     }
 
     function exportRegistryToCSV() {
@@ -2574,6 +2585,7 @@
         showToast('No permits available to export.', 'warn');
         return;
       }
+      const exporterName = getExporterDisplayName();
       const headers = ['Permit Number', 'Type', 'Location', 'Description', 'Issued By', 'Current Holder', 'Start Date', 'End Date', 'Status'];
       const rows = permits.map(p => [
         p.permitNumber,
@@ -2587,7 +2599,12 @@
         p.status
       ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
 
-      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const csvContent = '\uFEFF' + [
+        `"Exported By: ${exporterName} | Exported At: ${formatDateTime(Date.now())}"`,
+        '',
+        headers.join(','),
+        ...rows
+      ].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -2605,6 +2622,7 @@
       if (!p) return;
       const closurePhoto = p.closureFirstPhoto || p.closureLastPhoto;
       const tgsLogoSvg = getTgsLogoSvg(64);
+      const exporterDisplay = getExporterDisplayName();
       const logsHtml = (p.logs || []).map(l => `
         <tr>
           <td style="padding:6px;border:1px solid #cbd5e1;">${formatDateTime(l.ts)}</td>
@@ -2627,6 +2645,7 @@
             body { font-family: Arial, sans-serif; padding: 24px; color: #0f172a; }
             .report-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #102a83; padding-bottom: 12px; margin-bottom: 14px; }
             h1 { font-size: 19px; margin: 0; color: #102a83; }
+            .exporter-bar { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #102a83; padding: 8px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 12px; }
             table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12px; }
             th { background: #f1f5f9; text-align: left; padding: 8px; border: 1px solid #cbd5e1; }
             td { padding: 8px; border: 1px solid #cbd5e1; }
@@ -2641,6 +2660,10 @@
               <div style="font-size:11px;color:#475569;margin-top:4px;">TGS EMM — Permit to Work Control System</div>
             </div>
             <div>${tgsLogoSvg}</div>
+          </div>
+          <div class="exporter-bar">
+            <strong>Exported By / تم التصدير بواسطة:</strong> ${escapeHtml(exporterDisplay)} &nbsp;|&nbsp;
+            <strong>Export Date / تاريخ التصدير:</strong> ${formatDateTime(Date.now())}
           </div>
           <table>
             <tr><th>Permit Number</th><td>${escapeHtml(p.permitNumber)}</td><th>Permit Type</th><td>${escapeHtml(p.type)}</td></tr>
@@ -2838,6 +2861,7 @@
       });
 
       handoverEvents.sort((a, b) => b.ts - a.ts);
+      const exporterDisplay = getExporterDisplayName();
 
       if (format === 'csv') {
         const headers = ['Permit Number', 'Type', 'Location', 'Description', 'Issued By', 'Current Holder', 'Start Date', 'End Date', 'Status', 'Handover/Audit Events Count'];
@@ -2856,6 +2880,7 @@
 
         const csvContent = '\uFEFF' + [
           `"TGS EMM PTW Coordinator Detailed Report (${fromStr} to ${toStr})"`,
+          `"Exported By: ${exporterDisplay} | Exported At: ${formatDateTime(Date.now())}"`,
           `"Total Permits: ${periodPermits.length} | Handovers Sent: ${handoversInitiated} | Accepted: ${handoversAccepted} | Rejected: ${handoversRejected} | Renewals: ${renewalsCount}"`,
           '',
           headers.join(','),
@@ -2992,13 +3017,16 @@
             <div>
               <h1>TGS EMM PTW Coordinator — Comprehensive Operations Report</h1>
               <div style="font-size:12px;color:#0ea5e9;font-weight:bold;margin-top:4px;">Permit to Work (PTW) Management &amp; Handover System</div>
+              <div style="font-size:12px;color:#0f172a;font-weight:bold;margin-top:6px;">
+                👤 Exported By / تم التصدير بواسطة: <span style="color:#102a83;">${escapeHtml(exporterDisplay)}</span>
+              </div>
             </div>
             <div>${tgsLogoSvg}</div>
           </div>
 
           <div class="meta">
             <strong>Reporting Period:</strong> ${escapeHtml(fromStr)} to ${escapeHtml(toStr)} &nbsp;|&nbsp;
-            <strong>Generated By:</strong> ${escapeHtml(currentUser.fullName)} &nbsp;|&nbsp;
+            <strong>Exported By / اسم المستخدم المُصدِّر:</strong> ${escapeHtml(exporterDisplay)} &nbsp;|&nbsp;
             <strong>Generated At:</strong> ${formatDateTime(Date.now())}
           </div>
 
