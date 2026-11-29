@@ -46,22 +46,22 @@
   <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- ======================================================================= -->
-  <!-- 1. LOGIN SCREEN (ENGLISH DEFAULT + ARABIC TOGGLE)                       -->
+  <!-- 1. LOGIN SCREEN                                                         -->
   <!-- ======================================================================= -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
-      <div class="bg-slate-900 px-6 py-5 flex items-center justify-between border-b border-slate-800">
+      <div class="px-6 py-6 bg-slate-900 text-white flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow">
+          <div class="w-11 h-11 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow">
             PTW
           </div>
           <div>
-            <h1 id="login-brand-title" class="text-white font-extrabold text-base leading-tight">Work Permit System</h1>
-            <p id="login-brand-sub" class="text-slate-400 text-xs">Handover &amp; Closure Portal</p>
+            <h1 id="login-brand-title" class="text-base font-extrabold tracking-tight">Work Permit System</h1>
+            <p id="login-brand-sub" class="text-xs text-slate-400">Handover &amp; Closure Portal</p>
           </div>
         </div>
-        <button type="button" id="login-lang-btn" onclick="toggleLanguage()"
-          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold border border-slate-700 transition">
+        <button type="button" onclick="toggleLanguage()" id="login-lang-btn"
+          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700 transition">
           العربية
         </button>
       </div>
@@ -72,35 +72,33 @@
           <p id="login-subheading" class="text-xs text-slate-500 mt-1">Enter your authorized username and password</p>
         </div>
 
-        <div id="login-error-box" class="hidden p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
-          <span id="login-error-text"></span>
+        <div id="login-error-box" class="hidden p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">
+          <span id="login-error-text">Invalid credentials</span>
         </div>
 
         <div class="space-y-4">
           <div>
-            <label id="lbl-login-user" for="login-username" class="block text-xs font-bold text-slate-700 mb-1.5">Username</label>
-            <input id="login-username" type="text" autocomplete="username" required placeholder="e.g. admin"
-              class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
+            <label id="lbl-login-user" class="block text-xs font-bold text-slate-700 mb-1.5">Username</label>
+            <input id="login-username" type="text" required autocomplete="username" placeholder="e.g. admin"
+              class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
           </div>
-
           <div>
-            <label id="lbl-login-pass" for="login-password" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
-            <input id="login-password" type="password" autocomplete="current-password" required placeholder="••••••••"
-              class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
+            <label id="lbl-login-pass" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+              class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
           </div>
         </div>
 
-        <button type="submit" id="btn-login-submit"
-          class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-400/25 transition">
+        <button type="submit"
+          class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2">
           <span id="login-btn-label">Sign In</span>
         </button>
 
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-          <span class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
-            <span id="login-sync-text">Cloud Sync Ready</span>
+          <span>Firebase Cloud Sync Active</span>
+          <span class="inline-flex items-center gap-1.5 text-emerald-600 font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span> Online
           </span>
-          <span>v10.1 Live</span>
         </div>
       </form>
     </div>
@@ -111,134 +109,129 @@
   <!-- ======================================================================= -->
   <div id="app-shell" class="hidden flex-1 flex flex-col">
     <!-- TOP HEADER -->
-    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-lg border-b border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <!-- User Info -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
         <div class="flex items-center gap-3">
-          <div id="header-avatar" class="w-10 h-10 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold flex items-center justify-center text-base shadow">
-            A
+          <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-base shadow">
+            PTW
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span id="header-user-name" class="font-extrabold text-sm sm:text-base">Administrator</span>
-              <span id="header-user-role" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase">ADMIN</span>
+              <span class="font-extrabold text-sm sm:text-base tracking-tight">PTW Control Portal</span>
+              <span id="sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                <span id="sync-status-label">Cloud Synced</span>
+              </span>
             </div>
-            <div class="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-              <span id="sync-status-label">Connecting to Firebase...</span>
-            </div>
+            <p class="text-[11px] text-slate-400">Work Permit Handover, Renewal &amp; Closure</p>
           </div>
         </div>
 
-        <!-- Right Controls -->
-        <div class="flex items-center gap-2">
-          <button type="button" id="sync-now-btn" onclick="fetchLatestCloudState(true)"
-            class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow">
-            <span>☁️</span>
-            <span id="btn-sync-text">Sync</span>
-          </button>
-
-          <button type="button" onclick="openChangePasswordModal()"
-            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-slate-700 flex items-center gap-1.5 transition">
-            <span>🔑</span>
-            <span id="btn-change-pass-text">Password</span>
+        <!-- User Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button type="button" id="sync-now-btn" onclick="fetchLatestCloudState(true)" title="Force Cloud Sync"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-slate-700 transition flex items-center gap-1.5">
+            <span>🔄</span>
+            <span id="btn-sync-text" class="hidden sm:inline">Sync</span>
           </button>
 
           <button type="button" onclick="openNotificationsModal()"
-            class="relative p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition">
+            class="relative p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
             <span>🔔</span>
-            <span id="notif-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+            <span id="notif-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-red-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
           </button>
 
-          <button type="button" id="header-lang-btn" onclick="toggleLanguage()"
-            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
+          <button type="button" onclick="toggleLanguage()" id="header-lang-btn"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700 transition">
             العربية
           </button>
 
+          <div class="hidden md:flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-slate-800/80 border border-slate-700">
+            <div id="header-avatar" class="w-7 h-7 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center">U</div>
+            <div class="leading-tight">
+              <div id="header-user-name" class="text-xs font-bold text-white">User</div>
+              <div id="header-user-role" class="text-[10px] font-semibold text-amber-400 uppercase">PA</div>
+            </div>
+          </div>
+
+          <button type="button" onclick="openChangePasswordModal()" title="Change Password"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+            <span>🔑</span>
+            <span id="btn-change-pass-text" class="hidden sm:inline">Password</span>
+          </button>
+
           <button type="button" onclick="handleLogout()"
-            class="px-3 py-2 rounded-xl bg-red-950/70 hover:bg-red-900 text-red-200 text-xs font-bold border border-red-800/60 transition">
+            class="px-3.5 py-2 rounded-xl bg-red-600/90 hover:bg-red-600 text-white text-xs font-bold transition">
             <span id="btn-logout-text">Logout</span>
           </button>
         </div>
       </div>
 
       <!-- NAVIGATION TABS -->
-      <div class="bg-slate-950/60 border-t border-slate-800/80">
-        <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="bg-slate-950/60 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 py-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" id="tab-my" onclick="switchTab('my')"
-              class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-emerald-500 text-slate-950">
-              <span>📋</span>
-              <span id="tab-my-label">My Permits</span>
+            <button type="button" onclick="switchTab('my')" id="tab-my"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-amber-400 text-slate-950">
+              <span>📋</span> <span id="tab-my-label">My Permits</span>
             </button>
-
-            <button type="button" id="tab-incoming" onclick="switchTab('incoming')"
+            <button type="button" onclick="switchTab('incoming')" id="tab-incoming"
               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
-              <span>📥</span>
-              <span id="tab-incoming-label">Incoming Handovers</span>
+              <span>📥</span> <span id="tab-incoming-label">Incoming Handovers</span>
               <span id="incoming-count-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">0</span>
             </button>
-
-            <button type="button" id="tab-registry" onclick="switchTab('registry')"
+            <button type="button" onclick="switchTab('registry')" id="tab-registry"
               class="hidden px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
-              <span>📒</span>
-              <span id="tab-registry-label">Permits Registry</span>
+              <span>📒</span> <span id="tab-registry-label">Permits Registry</span>
             </button>
-
-            <button type="button" id="tab-all" onclick="switchTab('all')"
+            <button type="button" onclick="switchTab('all')" id="tab-all"
               class="hidden px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
-              <span>🗂️</span>
-              <span id="tab-all-label">All Site Permits</span>
+              <span>🌐</span> <span id="tab-all-label">All Site Permits</span>
             </button>
-
-            <button type="button" id="tab-admin" onclick="switchTab('admin')"
-              class="hidden px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
-              <span>🛡️</span>
-              <span id="tab-admin-label">System Admin</span>
+            <button type="button" onclick="switchTab('admin')" id="tab-admin"
+              class="hidden px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-amber-300 hover:bg-slate-800 border border-amber-400/30">
+              <span>🛡️</span> <span id="tab-admin-label">System Admin</span>
             </button>
           </div>
 
           <button type="button" onclick="openNewPermitModal()"
-            class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow flex items-center gap-1.5 transition">
-            <span>+</span>
-            <span id="btn-new-permit-text">New Permit</span>
+            class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
+            <span>➕</span> <span id="btn-new-permit-text">New Permit</span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- MAIN CONTENT CONTAINER -->
-    <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
       <!-- PERMITS DASHBOARD VIEW -->
       <section id="permits-section" class="space-y-6">
         <!-- KPI CARDS -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="glass-card rounded-2xl p-4 sm:p-5">
-            <p id="kpi-active-label" class="text-xs font-semibold text-slate-500">Active Permits</p>
-            <p id="kpi-active-val" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+          <div class="glass-card rounded-2xl p-4">
+            <div id="kpi-active-label" class="text-xs font-bold text-slate-500">Active Permits</div>
+            <div id="kpi-active-val" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
           </div>
-          <div class="glass-card rounded-2xl p-4 sm:p-5">
-            <p id="kpi-pending-label" class="text-xs font-semibold text-slate-500">Pending Handovers</p>
-            <p id="kpi-pending-val" class="text-2xl sm:text-3xl font-extrabold text-amber-500 mt-1">0</p>
+          <div class="glass-card rounded-2xl p-4">
+            <div id="kpi-pending-label" class="text-xs font-bold text-slate-500">Pending Handovers</div>
+            <div id="kpi-pending-val" class="text-2xl font-extrabold text-amber-500 mt-1">0</div>
           </div>
-          <div class="glass-card rounded-2xl p-4 sm:p-5">
-            <p id="kpi-closed-label" class="text-xs font-semibold text-slate-500">Closed Permits</p>
-            <p id="kpi-closed-val" class="text-2xl sm:text-3xl font-extrabold text-slate-700 mt-1">0</p>
+          <div class="glass-card rounded-2xl p-4">
+            <div id="kpi-closed-label" class="text-xs font-bold text-slate-500">Closed Permits</div>
+            <div id="kpi-closed-val" class="text-2xl font-extrabold text-slate-700 mt-1">0</div>
           </div>
-          <div class="glass-card rounded-2xl p-4 sm:p-5">
-            <p id="kpi-total-label" class="text-xs font-semibold text-slate-500">Total Visible</p>
-            <p id="kpi-total-val" class="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-1">0</p>
+          <div class="glass-card rounded-2xl p-4">
+            <div id="kpi-total-label" class="text-xs font-bold text-slate-500">Total Visible</div>
+            <div id="kpi-total-val" class="text-2xl font-extrabold text-blue-600 mt-1">0</div>
           </div>
         </div>
 
-        <!-- SEARCH & FILTERS -->
-        <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
-          <div class="flex-1 relative">
-            <input id="search-input" type="text" oninput="refreshAllUI()"
-              placeholder="Search permit number, location, holder..."
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-amber-400" />
-          </div>
-          <div class="flex gap-2">
+        <!-- FILTER BAR -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <input id="search-input" type="text" oninput="refreshAllUI()" placeholder="Search permit number, location, holder..."
+            class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold outline-none focus:border-amber-400" />
+          <div class="flex flex-wrap gap-2">
             <select id="filter-type" onchange="refreshAllUI()"
               class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white outline-none">
               <option value="ALL" id="opt-all-types">All Types</option>
@@ -258,34 +251,33 @@
           </div>
         </div>
 
-        <!-- PERMIT CARDS GRID -->
+        <!-- PERMITS CARDS GRID -->
         <div id="permits-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- PERMITS REGISTRY LOG VIEW (VISIBLE TO ALL USERS) -->
+      <!-- PERMITS REGISTRY VIEW (ADMIN / HSE VIEWER) -->
       <section id="registry-section" class="hidden space-y-6">
-        <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 id="registry-title" class="text-lg font-extrabold text-slate-900">Master Permits Issuance Registry</h2>
-            <p id="registry-sub" class="text-xs text-slate-500">Chronological log of every work permit created across the site</p>
+        <div class="glass-card rounded-3xl overflow-hidden">
+          <div class="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold">📒 Master Permits Issuance Registry</h3>
+              <p class="text-[11px] text-slate-400">Automatic chronological record of every permit issued by any user</p>
+            </div>
+            <span id="registry-total-badge" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">0 Records</span>
           </div>
-          <span id="registry-total-badge" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-amber-400 text-xs font-extrabold">0 Records</span>
-        </div>
-
-        <div class="glass-card rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-900 text-white font-bold">
-                  <th class="py-3.5 px-4">#</th>
-                  <th class="py-3.5 px-4">Permit Number</th>
-                  <th class="py-3.5 px-4">Type</th>
-                  <th class="py-3.5 px-4">Location</th>
-                  <th class="py-3.5 px-4">Issued By</th>
-                  <th class="py-3.5 px-4">Current Holder</th>
-                  <th class="py-3.5 px-4">Start Date</th>
-                  <th class="py-3.5 px-4">End Date</th>
-                  <th class="py-3.5 px-4">Status</th>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                  <th class="py-3 px-4">#</th>
+                  <th class="py-3 px-4">Permit No.</th>
+                  <th class="py-3 px-4">Type</th>
+                  <th class="py-3 px-4">Location</th>
+                  <th class="py-3 px-4">Issued By (User)</th>
+                  <th class="py-3 px-4">Current Holder</th>
+                  <th class="py-3 px-4">Start Date</th>
+                  <th class="py-3 px-4">End Date</th>
+                  <th class="py-3 px-4">Status</th>
                 </tr>
               </thead>
               <tbody id="registry-tbody" class="divide-y divide-slate-100"></tbody>
@@ -294,39 +286,39 @@
         </div>
       </section>
 
-      <!-- ADMIN CONTROL PANEL VIEW -->
+      <!-- SYSTEM ADMINISTRATOR PANEL -->
       <section id="admin-section" class="hidden space-y-6">
-        <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-4 border-amber-400">
           <div>
-            <h2 id="admin-panel-title" class="text-lg font-extrabold text-slate-900">Administrator Master Control</h2>
-            <p id="admin-panel-sub" class="text-xs text-slate-500">Full control over all user accounts, site permits, and cloud database sync</p>
+            <h2 class="text-lg font-extrabold text-slate-900">System Administrator Control Center</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Create users, approve permit closures, edit/delete records, and sync devices.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="openCloudSetupModal()"
-              class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition shadow">
-              ☁️ Cloud Database Setup
+              class="px-4 py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-extrabold transition">
+              ☁️ Cloud DB Setup
             </button>
             <button type="button" onclick="copyPortalLink()"
-              class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
-              🔗 Copy Portal Link
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+              🔗 Copy Portal URL
             </button>
             <button type="button" onclick="openCreateUserModal()"
-              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition shadow">
-              + Create User Account
+              class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow transition">
+              ➕ Create New User
             </button>
           </div>
         </div>
 
-        <!-- USERS MANAGEMENT TABLE -->
-        <div class="glass-card rounded-2xl overflow-hidden">
-          <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
-            <h3 class="font-bold text-sm">Authorized User Accounts</h3>
-            <span id="admin-users-count" class="text-xs text-slate-400">0 Users</span>
+        <!-- USERS TABLE -->
+        <div class="glass-card rounded-3xl overflow-hidden">
+          <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <h3 class="text-sm font-extrabold">Authorized System Users</h3>
+            <span id="admin-users-count" class="text-xs text-amber-300 font-bold">0 Users</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
                   <th class="py-3 px-4">Full Name</th>
                   <th class="py-3 px-4">Username</th>
                   <th class="py-3 px-4">Password</th>
@@ -340,22 +332,22 @@
           </div>
         </div>
 
-        <!-- ALL PERMITS MASTER CONTROL TABLE -->
-        <div class="glass-card rounded-2xl overflow-hidden">
-          <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
-            <h3 class="font-bold text-sm">All Site Permits (Master Override)</h3>
-            <span id="admin-permits-count" class="text-xs text-slate-400">0 Permits</span>
+        <!-- ALL PERMITS MASTER TABLE -->
+        <div class="glass-card rounded-3xl overflow-hidden">
+          <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <h3 class="text-sm font-extrabold">All Site Permits (Master Control)</h3>
+            <span id="admin-permits-count" class="text-xs text-emerald-300 font-bold">0 Permits</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
-                  <th class="py-3 px-4">Permit #</th>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                  <th class="py-3 px-4">Permit No.</th>
                   <th class="py-3 px-4">Type</th>
                   <th class="py-3 px-4">Location</th>
                   <th class="py-3 px-4">Current Holder</th>
                   <th class="py-3 px-4">Status</th>
-                  <th class="py-3 px-4">Admin Actions</th>
+                  <th class="py-3 px-4">Actions</th>
                 </tr>
               </thead>
               <tbody id="admin-permits-tbody" class="divide-y divide-slate-100"></tbody>
@@ -367,7 +359,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 1: NEW PERMIT MODAL                                               -->
+  <!-- MODAL 1: ISSUE NEW PERMIT                                               -->
   <!-- ======================================================================= -->
   <div id="new-permit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
@@ -379,7 +371,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label id="lbl-permit-num" class="block text-xs font-bold text-slate-700 mb-1">Permit Number *</label>
-            <input id="new-permit-number" type="text" required placeholder="e.g. PTW-2026-01"
+            <input id="new-permit-number" type="text" required placeholder="PTW-2026-001"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-amber-500" />
           </div>
           <div>
@@ -396,21 +388,22 @@
 
         <div>
           <label id="lbl-permit-loc" class="block text-xs font-bold text-slate-700 mb-1">Work Location *</label>
-          <input id="new-permit-location" type="text" required placeholder="Enter work location..."
+          <input id="new-permit-location" type="text" required placeholder="Unit 2 - Heat Exchanger Area"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-amber-500" />
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
-          <label id="lbl-permit-handover-to" class="block text-xs font-extrabold text-amber-900">Handover Permit To Another User (Optional)</label>
+        <div>
+          <label id="lbl-permit-handover-to" class="block text-xs font-bold text-slate-700 mb-1">Handover Permit To Another User (Optional)</label>
           <select id="new-permit-handover-user"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 text-xs font-bold bg-white outline-none">
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none focus:border-amber-500">
+            <option value="">-- Keep in My Custody (No Handover) --</option>
           </select>
-          <p id="hint-permit-handover-to" class="text-[11px] text-amber-700">If selected, an instant notification will be sent to the recipient to accept custody.</p>
+          <p id="hint-permit-handover-to" class="text-[11px] text-slate-500 mt-1">If selected, an instant notification will be sent to the recipient to accept custody.</p>
         </div>
 
         <div>
           <label id="lbl-permit-desc" class="block text-xs font-bold text-slate-700 mb-1">Work Description *</label>
-          <textarea id="new-permit-desc" rows="2" required placeholder="Describe the task & safety precautions..."
+          <textarea id="new-permit-desc" rows="2" required placeholder="Welding and flange replacement..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-amber-500"></textarea>
         </div>
 
@@ -429,14 +422,14 @@
 
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('new-permit-modal')" class="lbl-cancel px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
-          <button type="submit" id="btn-submit-permit" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow">Issue Permit</button>
+          <button type="submit" id="btn-submit-permit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow">Issue Permit</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 2: HANDOVER CUSTODY MODAL                                         -->
+  <!-- MODAL 2: HANDOVER PERMIT TO ANOTHER USER                                -->
   <!-- ======================================================================= -->
   <div id="handover-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
@@ -446,8 +439,8 @@
       </div>
       <form onsubmit="handleInitiateHandover(event)" class="p-6 space-y-4">
         <input type="hidden" id="handover-permit-id" />
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700">
-          Permit: <span id="handover-permit-label" class="text-slate-950"></span>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+          Permit: <span id="handover-permit-label"></span>
         </div>
         <div>
           <label id="lbl-ho-recipient" class="block text-xs font-bold text-slate-700 mb-1">Select Recipient User *</label>
@@ -456,18 +449,19 @@
         </div>
         <div>
           <label id="lbl-ho-notes" class="block text-xs font-bold text-slate-700 mb-1">Handover Notes / Site Condition</label>
-          <textarea id="handover-notes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none"></textarea>
+          <textarea id="handover-notes" rows="2" placeholder="Gas test valid, fire watch on standby..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('handover-modal')" class="lbl-cancel px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
-          <button type="submit" id="btn-send-handover" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">Send Handover Request</button>
+          <button type="submit" id="btn-send-handover" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow">Send Handover Request</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 3: AUDIT LOG MODAL                                                -->
+  <!-- MODAL 3: PERMIT AUDIT LOG                                               -->
   <!-- ======================================================================= -->
   <div id="audit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
@@ -480,14 +474,14 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 4: NOTIFICATIONS MODAL                                            -->
+  <!-- MODAL 4: NOTIFICATIONS PANEL                                            -->
   <!-- ======================================================================= -->
   <div id="notifications-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 id="modal-notif-title" class="font-bold text-base">Notifications &amp; Alerts</h3>
-        <div class="flex items-center gap-2">
-          <button type="button" id="btn-mark-read" onclick="markAllNotificationsRead()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-amber-400">Mark All Read</button>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="markAllNotificationsRead()" id="btn-mark-read" class="text-[11px] font-bold text-amber-300 hover:underline">Mark All Read</button>
           <button type="button" onclick="closeModal('notifications-modal')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
         </div>
       </div>
@@ -496,7 +490,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 5: CREATE USER MODAL (ADMIN)                                      -->
+  <!-- MODAL 5: CREATE NEW USER (SYSTEM ADMIN ONLY)                            -->
   <!-- ======================================================================= -->
   <div id="create-user-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
@@ -507,38 +501,43 @@
       <form onsubmit="handleCreateUser(event)" class="p-6 space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
-          <input id="cu-fullname" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+          <input id="cu-fullname" type="text" required placeholder="e.g. Ali Hassan"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Username *</label>
-          <input id="cu-username" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+          <input id="cu-username" type="text" required placeholder="e.g. ali.hassan"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Password *</label>
-          <input id="cu-password" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+          <input id="cu-password" type="text" required placeholder="e.g. 123456"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Phone Number (Optional, e.g. 9647701234567)</label>
-          <input id="cu-phone" type="tel" placeholder="9647XXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Phone Number (Optional)</label>
+          <input id="cu-phone" type="tel" placeholder="e.g. 9647701234567"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Role</label>
-          <select id="cu-role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Role *</label>
+          <select id="cu-role"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none">
             <option value="PA">PA (PERFORMING AUTHORITY)</option>
             <option value="ADMIN">ADMIN</option>
             <option value="HSE VIEWER">HSE VIEWER</option>
           </select>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('create-user-modal')" class="lbl-cancel px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">Create User</button>
+          <button type="button" onclick="closeModal('create-user-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow">Create &amp; Sync User</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 6: EDIT USER MODAL (SYSTEM ADMIN)                                 -->
+  <!-- MODAL 6: EDIT USER (SYSTEM ADMIN ONLY)                                  -->
   <!-- ======================================================================= -->
   <div id="edit-user-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
@@ -561,11 +560,11 @@
           <input id="eu-password" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Phone Number (Optional, e.g. 9647701234567)</label>
-          <input id="eu-phone" type="tel" placeholder="9647XXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Phone Number (Optional)</label>
+          <input id="eu-phone" type="tel" placeholder="e.g. 9647701234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Role</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Role *</label>
           <select id="eu-role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none">
             <option value="PA">PA (PERFORMING AUTHORITY)</option>
             <option value="ADMIN">ADMIN</option>
@@ -573,41 +572,41 @@
           </select>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('edit-user-modal')" class="lbl-cancel px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-extrabold">Save Changes</button>
+          <button type="button" onclick="closeModal('edit-user-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow">Save Changes</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 7: CLOUD DATABASE SETUP MODAL                                     -->
+  <!-- MODAL 7: CLOUD DATABASE CONFIGURATION                                   -->
   <!-- ======================================================================= -->
   <div id="cloud-setup-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <h3 class="font-bold text-base">Cloud Database Setup (Firebase)</h3>
+        <h3 class="font-bold text-base">Firebase Realtime Database Sync</h3>
         <button type="button" onclick="closeModal('cloud-setup-modal')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
       </div>
-      <form onsubmit="handleSaveCloudUrl(event)" class="p-6 space-y-4">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Enter your Firebase Realtime Database URL to synchronize all users, permits, and notifications across all devices.
+      <form onsubmit="handleSaveCloudUrl(event)" class="p-6 space-y-4 text-xs">
+        <p class="text-slate-600 leading-relaxed">
+          All devices share the embedded Firebase Realtime Database automatically. You can override the database URL below if needed:
         </p>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Firebase Realtime Database URL *</label>
-          <input id="cloud-fb-url-input" type="url" required placeholder="https://your-project-default-rtdb.firebasedatabase.app"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono outline-none focus:border-amber-500" />
+          <label class="block font-bold text-slate-700 mb-1">Firebase Realtime Database URL *</label>
+          <input id="cloud-fb-url-input" type="url" required placeholder="https://your-project-default-rtdb.firebaseio.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono outline-none" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('cloud-setup-modal')" class="lbl-cancel px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow">Save &amp; Sync Now</button>
+          <button type="button" onclick="closeModal('cloud-setup-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow">Save &amp; Connect</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 8: REQUEST CLOSURE WITH FIRST & LAST PERMIT PHOTOS                -->
+  <!-- MODAL 8: REQUEST CLOSURE WITH KEBL PTW OFFICE REGISTRY PHOTO            -->
   <!-- ======================================================================= -->
   <div id="closure-request-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
@@ -622,23 +621,14 @@
         </div>
 
         <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
-          To close this permit, you must attach both the <strong>First Page Photo</strong> and the <strong>Last Page Photo</strong> of the permit for System Administrator approval.
+          To close this permit, please attach the closure documentation photo (<strong>Closure Documentation in KEBL PTW Office Records / توثيق الاغلاق بسجلات KEBL PTW Office</strong>) for System Administrator approval.
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
-            <label class="block font-extrabold text-slate-800">1. First Permit Photo *</label>
-            <input id="closure-first-photo" type="file" accept="image/*" required onchange="previewClosurePhoto(this, 'closure-first-preview')"
-              class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white" />
-            <img id="closure-first-preview" class="hidden w-full h-32 object-cover rounded-xl border border-slate-300" alt="First Photo Preview" />
-          </div>
-
-          <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
-            <label class="block font-extrabold text-slate-800">2. Last Permit Photo *</label>
-            <input id="closure-last-photo" type="file" accept="image/*" required onchange="previewClosurePhoto(this, 'closure-last-preview')"
-              class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white" />
-            <img id="closure-last-preview" class="hidden w-full h-32 object-cover rounded-xl border border-slate-300" alt="Last Photo Preview" />
-          </div>
+        <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2">
+          <label class="block font-extrabold text-slate-800 text-sm">Closure Documentation in KEBL PTW Office Records / توثيق الاغلاق بسجلات KEBL PTW Office *</label>
+          <input id="closure-doc-photo" type="file" accept="image/*" required onchange="previewClosurePhoto(this, 'closure-doc-preview')"
+            class="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white" />
+          <img id="closure-doc-preview" class="hidden w-full h-44 object-contain bg-white rounded-xl border border-slate-300" alt="Closure Documentation in KEBL PTW Office Records" />
         </div>
 
         <div>
@@ -707,6 +697,68 @@
   </div>
 
   <!-- ======================================================================= -->
+  <!-- MODAL 11: EDIT PERMIT MODAL (SYSTEM ADMIN & TGS EMM PTW COORDINATOR)    -->
+  <!-- ======================================================================= -->
+  <div id="edit-permit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="modal-edit-permit-title" class="font-bold text-base">Edit Work Permit</h3>
+        <button type="button" onclick="closeModal('edit-permit-modal')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="handleUpdatePermit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="edit-permit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Permit Number *</label>
+            <input id="edit-permit-number" type="text" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Permit Type *</label>
+            <select id="edit-permit-type" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white outline-none focus:border-amber-500">
+              <option value="HOT">HOT</option>
+              <option value="COLD">COLD</option>
+              <option value="BREAKING">BREAKING</option>
+              <option value="SPARK">SPARK</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Work Location *</label>
+          <input id="edit-permit-location" type="text" required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-amber-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Work Description *</label>
+          <textarea id="edit-permit-desc" rows="2" required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-amber-500"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Work Start Date *</label>
+            <input id="edit-permit-start-date" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Work End Date *</label>
+            <input id="edit-permit-end-date" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('edit-permit-modal')" class="lbl-cancel px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" id="btn-update-permit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow">Save Permit Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- APPLICATION JAVASCRIPT ENGINE                                           -->
   <!-- ======================================================================= -->
   <script>
@@ -751,14 +803,22 @@
       return user.id === 'usr_admin_master' || (user.username && user.username.toLowerCase() === 'admin');
     }
 
+    function canEditPermits(user = currentUser) {
+      if (!user) return false;
+      if (isSystemAdmin(user)) return true;
+      const full = (user.fullName || '').trim().toLowerCase();
+      const uname = (user.username || '').trim().toLowerCase();
+      return full === 'tgs emm ptw coordinator' || uname === 'tgs emm ptw coordinator' || full.includes('tgs emm ptw coordinator');
+    }
+
     function canViewRegistry(user = currentUser) {
       if (!user) return false;
-      return isSystemAdmin(user) || user.role === 'ADMIN' || user.role === 'HSE VIEWER';
+      return isSystemAdmin(user) || canEditPermits(user) || user.role === 'ADMIN' || user.role === 'HSE VIEWER';
     }
 
     function canViewAllPermits(user = currentUser) {
       if (!user) return false;
-      return isSystemAdmin(user) || user.role === 'ADMIN' || user.role === 'HSE VIEWER';
+      return isSystemAdmin(user) || canEditPermits(user) || user.role === 'ADMIN' || user.role === 'HSE VIEWER';
     }
 
     const I18N = {
@@ -827,6 +887,7 @@
         handoverBtn: 'Handover',
         renewBtn: 'Renew',
         closeBtn: 'Close',
+        editBtn: 'Edit',
         viewPhotosBtn: 'Photos',
         auditBtn: 'Log'
       },
@@ -895,6 +956,7 @@
         handoverBtn: 'تسليم',
         renewBtn: 'تجديد',
         closeBtn: 'إغلاق',
+        editBtn: 'تعديل',
         viewPhotosBtn: 'الصور',
         auditBtn: 'السجل'
       }
@@ -1971,41 +2033,37 @@
       if (!p || p.status === 'CLOSED') return;
       document.getElementById('closure-permit-id').value = p.id;
       document.getElementById('closure-permit-label').textContent = `${p.permitNumber} (${p.type}) - ${p.location}`;
-      document.getElementById('closure-first-photo').value = '';
-      document.getElementById('closure-last-photo').value = '';
+      document.getElementById('closure-doc-photo').value = '';
       document.getElementById('closure-notes').value = '';
-      document.getElementById('closure-first-preview').classList.add('hidden');
-      document.getElementById('closure-last-preview').classList.add('hidden');
+      document.getElementById('closure-doc-preview').classList.add('hidden');
       openModal('closure-request-modal');
     }
 
     async function handleSubmitClosureRequest(e) {
       e.preventDefault();
       const permitId = document.getElementById('closure-permit-id').value;
-      const firstFile = document.getElementById('closure-first-photo').files[0];
-      const lastFile = document.getElementById('closure-last-photo').files[0];
+      const docFile = document.getElementById('closure-doc-photo').files[0];
       const notes = document.getElementById('closure-notes').value.trim();
 
       const p = permits.find(x => x.id === permitId);
-      if (!p || !firstFile || !lastFile) {
-        showToast('Both First and Last permit photos are required.', 'error');
+      if (!p || !docFile) {
+        showToast('Closure documentation photo (Closure Documentation in KEBL PTW Office Records / توثيق الاغلاق بسجلات KEBL PTW Office) is required.', 'error');
         return;
       }
 
       const submitBtn = document.getElementById('btn-submit-closure');
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Uploading Photos...';
+      submitBtn.textContent = 'Uploading Photo...';
 
       try {
-        const firstPhotoData = await compressImageFile(firstFile);
-        const lastPhotoData = await compressImageFile(lastFile);
+        const docPhotoData = await compressImageFile(docFile);
         const now = Date.now();
 
         p.status = 'PENDING_CLOSURE';
         p.pendingToId = null;
         p.pendingToName = null;
-        p.closureFirstPhoto = firstPhotoData;
-        p.closureLastPhoto = lastPhotoData;
+        p.closureFirstPhoto = docPhotoData;
+        p.closureLastPhoto = null;
         p.closureNotes = notes;
         p.closureRequestedBy = currentUser.fullName;
         p.closureRequestedById = currentUser.id;
@@ -2015,7 +2073,7 @@
         p.logs.unshift({
           ts: now,
           actor: currentUser.fullName,
-          action: `Submitted closure request with First & Last permit photos awaiting System Administrator approval${notes ? ' | Notes: ' + notes : ''}`
+          action: `Submitted closure request with KEBL PTW Office registry photo awaiting System Administrator approval${notes ? ' | Notes: ' + notes : ''}`
         });
 
         const adminNotif = {
@@ -2023,7 +2081,7 @@
           toUserId: 'ADMIN_ALL',
           toRole: 'ADMIN',
           title: `Closure Approval Required: ${p.permitNumber}`,
-          body: `${currentUser.fullName} attached First & Last permit photos and requested closure approval for permit ${p.permitNumber} (${p.type}) at ${p.location}.`,
+          body: `${currentUser.fullName} attached KEBL PTW Office closure documentation photo and requested closure approval for permit ${p.permitNumber} (${p.type}) at ${p.location}.`,
           ts: now,
           read: false
         };
@@ -2037,7 +2095,7 @@
         await publishRecordToCloud('permit', p);
         await publishRecordToCloud('notif', adminNotif);
       } catch (err) {
-        showToast('Failed to process photos. Please try again.', 'error');
+        showToast('Failed to process photo. Please try again.', 'error');
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Send Closure For Approval';
@@ -2049,6 +2107,7 @@
       if (!p) return;
       const sysAdmin = isSystemAdmin(currentUser);
       const box = document.getElementById('closure-review-body');
+      const closurePhoto = p.closureFirstPhoto || p.closureLastPhoto;
 
       box.innerHTML = `
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
@@ -2059,19 +2118,11 @@
           ${p.closureNotes ? `<div class="pt-1 text-slate-700"><strong>Notes:</strong> ${escapeHtml(p.closureNotes)}</div>` : ''}
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="space-y-1.5">
-            <p class="font-extrabold text-slate-800">1. First Permit Photo</p>
-            ${p.closureFirstPhoto
-              ? `<a href="${p.closureFirstPhoto}" target="_blank"><img src="${p.closureFirstPhoto}" class="w-full h-56 object-contain bg-slate-100 rounded-2xl border border-slate-300" alt="First Permit Photo" /></a>`
-              : '<div class="p-8 text-center bg-slate-100 rounded-2xl text-slate-400">No photo attached</div>'}
-          </div>
-          <div class="space-y-1.5">
-            <p class="font-extrabold text-slate-800">2. Last Permit Photo</p>
-            ${p.closureLastPhoto
-              ? `<a href="${p.closureLastPhoto}" target="_blank"><img src="${p.closureLastPhoto}" class="w-full h-56 object-contain bg-slate-100 rounded-2xl border border-slate-300" alt="Last Permit Photo" /></a>`
-              : '<div class="p-8 text-center bg-slate-100 rounded-2xl text-slate-400">No photo attached</div>'}
-          </div>
+        <div class="space-y-1.5">
+          <p class="font-extrabold text-slate-800 text-sm">Closure Documentation in KEBL PTW Office Records / توثيق الاغلاق بسجلات KEBL PTW Office</p>
+          ${closurePhoto
+            ? `<a href="${closurePhoto}" target="_blank"><img src="${closurePhoto}" class="w-full max-h-80 object-contain bg-slate-100 rounded-2xl border border-slate-300" alt="Closure Documentation in KEBL PTW Office Records" /></a>`
+            : '<div class="p-8 text-center bg-slate-100 rounded-2xl text-slate-400">No photo attached</div>'}
         </div>
 
         ${sysAdmin && p.status === 'PENDING_CLOSURE' ? `
@@ -2107,7 +2158,7 @@
         p.logs.unshift({
           ts: now,
           actor: currentUser.fullName,
-          action: 'System Administrator reviewed First & Last photos and APPROVED permanent permit closure'
+          action: 'System Administrator reviewed KEBL PTW Office closure documentation photo and APPROVED permanent permit closure'
         });
 
         const userNotif = {
@@ -2115,7 +2166,7 @@
           toUserId: targetUserId,
           toRole: 'USER',
           title: `Permit Closure Approved: ${p.permitNumber}`,
-          body: `System Administrator approved your closure photos and permanently closed permit ${p.permitNumber} (${p.location}).`,
+          body: `System Administrator approved your KEBL PTW Office closure documentation photo and permanently closed permit ${p.permitNumber} (${p.location}).`,
           ts: now,
           read: false
         };
@@ -2137,7 +2188,7 @@
           toUserId: targetUserId,
           toRole: 'USER',
           title: `Permit Closure Rejected: ${p.permitNumber}`,
-          body: `System Administrator rejected closure for permit ${p.permitNumber}. Please verify site conditions and re-attach clear photos.`,
+          body: `System Administrator rejected closure for permit ${p.permitNumber}. Please verify site conditions and re-attach a clear KEBL PTW Office closure photo.`,
           ts: now,
           read: false
         };
@@ -2175,6 +2226,82 @@
       saveLocalState();
       refreshAllUI();
       showToast(`Permit ${p.permitNumber} renewed (+1 day)`, 'success');
+      await publishRecordToCloud('permit', p);
+      await checkExpiringPermitsNotifications();
+    }
+
+    function openEditPermitModal(permitId) {
+      if (!canEditPermits(currentUser)) {
+        showToast('Permission Denied: Only System Administrator and TGS EMM PTW Coordinator can edit permits.', 'error');
+        return;
+      }
+      const p = permits.find(x => x.id === permitId);
+      if (!p) return;
+
+      document.getElementById('edit-permit-id').value = p.id;
+      document.getElementById('edit-permit-number').value = p.permitNumber || '';
+      document.getElementById('edit-permit-type').value = p.type || 'HOT';
+      document.getElementById('edit-permit-location').value = p.location || '';
+      document.getElementById('edit-permit-desc').value = p.description || '';
+      document.getElementById('edit-permit-start-date').value = formatDateOnly(p.startDate || p.createdAt);
+      document.getElementById('edit-permit-end-date').value = formatDateOnly(p.endDate || p.validUntil);
+      openModal('edit-permit-modal');
+    }
+
+    async function handleUpdatePermit(e) {
+      e.preventDefault();
+      if (!canEditPermits(currentUser)) {
+        showToast('Permission Denied: Only System Administrator and TGS EMM PTW Coordinator can edit permits.', 'error');
+        return;
+      }
+
+      const permitId = document.getElementById('edit-permit-id').value;
+      const p = permits.find(x => x.id === permitId);
+      if (!p) return;
+
+      const permitNumber = document.getElementById('edit-permit-number').value.trim();
+      const type = document.getElementById('edit-permit-type').value;
+      const location = document.getElementById('edit-permit-location').value.trim();
+      const description = document.getElementById('edit-permit-desc').value.trim();
+      const startDateStr = document.getElementById('edit-permit-start-date').value;
+      const endDateStr = document.getElementById('edit-permit-end-date').value;
+
+      if (!permitNumber || !location || !description || !startDateStr || !endDateStr) return;
+
+      if (endDateStr < startDateStr) {
+        showToast(currentLang === 'ar' ? 'تاريخ انتهاء العمل يجب أن يكون بعد أو يساوي تاريخ البدء.' : 'Work end date cannot be earlier than start date.', 'error');
+        return;
+      }
+
+      const validUntilMs = parseEndDateEndOfDayMs(endDateStr);
+      if (isNaN(validUntilMs)) {
+        showToast('Invalid work end date.', 'error');
+        return;
+      }
+
+      const now = Date.now();
+      p.permitNumber = permitNumber;
+      p.type = type;
+      p.location = location;
+      p.description = description;
+      p.startDate = startDateStr;
+      p.endDate = endDateStr;
+      p.validUntil = validUntilMs;
+      p.updatedAt = now;
+      p.logs = p.logs || [];
+      p.logs.unshift({
+        ts: now,
+        actor: currentUser.fullName,
+        action: `Edited permit details (${permitNumber} | ${type} | ${location} | ${startDateStr} to ${endDateStr})`
+      });
+
+      saveLocalState();
+      closeModal('edit-permit-modal');
+      if (activeTab === 'admin') renderAdminPanel();
+      else if (activeTab === 'registry') renderRegistryView();
+      else refreshAllUI();
+      showToast(`Permit ${p.permitNumber} updated & synced!`, 'success');
+
       await publishRecordToCloud('permit', p);
       await checkExpiringPermitsNotifications();
     }
@@ -2344,6 +2471,7 @@
       };
 
       const now = Date.now();
+      const allowEdit = canEditPermits(currentUser);
       grid.innerHTML = filtered.map(p => {
         const isHolder = p.holderId === currentUser.id;
         const isRecipient = p.status === 'PENDING_HANDOVER' && p.pendingToId === currentUser.id;
@@ -2411,6 +2539,7 @@
                 <button type="button" onclick="openClosureReviewModal('${p.id}')" class="py-2 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">🖼️ ${escapeHtml(t.viewPhotosBtn)}</button>
               ` : ''}
 
+              ${allowEdit ? `<button type="button" onclick="openEditPermitModal('${p.id}')" class="py-2 px-2.5 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-800 text-xs font-extrabold">✏️ ${escapeHtml(t.editBtn)}</button>` : ''}
               <button type="button" onclick="openAuditModal('${p.id}')" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">📋 ${escapeHtml(t.auditBtn)}</button>
               <button type="button" onclick="sharePermitWhatsApp('${p.id}')" class="py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">💬</button>
               ${sysAdmin ? `<button type="button" onclick="deletePermit('${p.id}')" class="py-2 px-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">🗑️</button>` : ''}
@@ -2488,6 +2617,7 @@
               <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(p.holderName)}</td>
               <td class="py-3 px-4 font-bold">${escapeHtml(p.status)}</td>
               <td class="py-3 px-4 flex flex-wrap gap-1.5">
+                <button type="button" onclick="openEditPermitModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-800 font-bold">Edit</button>
                 <button type="button" onclick="openAuditModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">Log</button>
                 ${(p.closureFirstPhoto || p.closureLastPhoto) ? `<button type="button" onclick="openClosureReviewModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold">Review Photos</button>` : ''}
                 <button type="button" onclick="deletePermit('${p.id}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 font-bold">Delete</button>
