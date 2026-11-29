@@ -2212,20 +2212,23 @@
         return;
       }
       const now = Date.now();
-      const baseTime = Math.max(now, p.validUntil || now);
-      p.validUntil = baseTime + 24 * 3600 * 1000;
+      if ((p.validUntil || 0) >= now) {
+        showToast(currentLang === 'ar' ? 'لا يمكن تجديد التصريح إلا بعد انتهاء تاريخه.' : 'Permit can only be renewed after its end date has expired.', 'warn');
+        return;
+      }
+      p.validUntil = now + 7 * 24 * 3600 * 1000;
       p.endDate = formatDateOnly(p.validUntil);
       p.updatedAt = now;
       p.logs = p.logs || [];
       p.logs.unshift({
         ts: now,
         actor: currentUser.fullName,
-        action: `Renewed permit (+1 day) until ${p.endDate}`
+        action: `Renewed permit (+7 days) until ${p.endDate}`
       });
 
       saveLocalState();
       refreshAllUI();
-      showToast(`Permit ${p.permitNumber} renewed (+1 day)`, 'success');
+      showToast(`Permit ${p.permitNumber} renewed (+7 days) until ${p.endDate}`, 'success');
       await publishRecordToCloud('permit', p);
       await checkExpiringPermitsNotifications();
     }
@@ -2477,6 +2480,7 @@
         const isRecipient = p.status === 'PENDING_HANDOVER' && p.pendingToId === currentUser.id;
         const canManage = sysAdmin || isHolder;
         const remMs = (p.validUntil || 0) - now;
+        const isExpired = p.status !== 'CLOSED' && (p.validUntil || 0) > 0 && remMs < 0;
         const isExpiringSoon = p.status !== 'CLOSED' && remMs > 0 && remMs <= TWO_DAYS_MS;
         const hasPhotos = Boolean(p.closureFirstPhoto || p.closureLastPhoto);
 
@@ -2531,7 +2535,7 @@
               ${(p.status === 'ACTIVE' || p.status === 'PENDING_HANDOVER') && canManage ? `
                 <button type="button" onclick="openHandoverModal('${p.id}')" class="py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">⇄ ${escapeHtml(t.handoverBtn)}</button>
                 ${p.status === 'PENDING_HANDOVER' && p.pendingToId ? `<button type="button" onclick="resendHandoverWhatsApp('${p.id}')" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">📲 WA Notify</button>` : ''}
-                <button type="button" onclick="renewPermit('${p.id}')" class="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">↻ ${escapeHtml(t.renewBtn)}</button>
+                ${isExpired ? `<button type="button" onclick="renewPermit('${p.id}')" class="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">↻ ${escapeHtml(t.renewBtn)} (+7d)</button>` : ''}
                 <button type="button" onclick="openClosureRequestModal('${p.id}')" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">🔒 ${escapeHtml(t.closeBtn)}</button>
               ` : ''}
 
