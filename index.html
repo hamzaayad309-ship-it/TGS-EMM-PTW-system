@@ -272,6 +272,38 @@
 
       <!-- PERMITS REGISTRY VIEW (ADMIN / HSE VIEWER) -->
       <section id="registry-section" class="hidden space-y-6">
+        <!-- TGS EMM PTW COORDINATOR DETAILED DATE-RANGE REPORT GENERATOR -->
+        <div id="coordinator-report-card" class="hidden glass-card rounded-3xl p-5 border-l-4 border-amber-400 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">📑 TGS EMM PTW Coordinator — Detailed Period Report</h3>
+              <p class="text-[11px] text-slate-500">Generate a full comprehensive report (Permits count, types, handovers, locations &amp; full audit trail) for any selected date range</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">TGS EMM PTW Coordinator</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">From Date / من تاريخ *</label>
+              <input id="coord-report-from" type="date"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold bg-white outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">To Date / إلى تاريخ *</label>
+              <input id="coord-report-to" type="date"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold bg-white outline-none focus:border-amber-400" />
+            </div>
+            <button type="button" onclick="generateCoordinatorDetailedReport('pdf')"
+              class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold shadow transition flex items-center justify-center gap-1.5">
+              <span>🖨️</span> <span>Full Detailed Report (PDF)</span>
+            </button>
+            <button type="button" onclick="generateCoordinatorDetailedReport('csv')"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow transition flex items-center justify-center gap-1.5">
+              <span>📊</span> <span>Export Period Excel (CSV)</span>
+            </button>
+          </div>
+        </div>
+
         <!-- HSE ANALYTICS SUMMARY CARDS -->
         <div id="hse-analytics-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
 
@@ -2572,6 +2604,7 @@
       const p = permits.find(x => x.id === permitId);
       if (!p) return;
       const closurePhoto = p.closureFirstPhoto || p.closureLastPhoto;
+      const tgsLogoSvg = getTgsLogoSvg(64);
       const logsHtml = (p.logs || []).map(l => `
         <tr>
           <td style="padding:6px;border:1px solid #cbd5e1;">${formatDateTime(l.ts)}</td>
@@ -2592,7 +2625,8 @@
           <title>PTW Report - ${escapeHtml(p.permitNumber)}</title>
           <style>
             body { font-family: Arial, sans-serif; padding: 24px; color: #0f172a; }
-            h1 { font-size: 20px; border-bottom: 2px solid #0f172a; padding-bottom: 8px; }
+            .report-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #102a83; padding-bottom: 12px; margin-bottom: 14px; }
+            h1 { font-size: 19px; margin: 0; color: #102a83; }
             table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12px; }
             th { background: #f1f5f9; text-align: left; padding: 8px; border: 1px solid #cbd5e1; }
             td { padding: 8px; border: 1px solid #cbd5e1; }
@@ -2601,7 +2635,13 @@
           </style>
         </head>
         <body>
-          <h1>Work Permit Official Report (PTW) - ${escapeHtml(p.permitNumber)}</h1>
+          <div class="report-header">
+            <div>
+              <h1>Work Permit Official Report (PTW) - ${escapeHtml(p.permitNumber)}</h1>
+              <div style="font-size:11px;color:#475569;margin-top:4px;">TGS EMM — Permit to Work Control System</div>
+            </div>
+            <div>${tgsLogoSvg}</div>
+          </div>
           <table>
             <tr><th>Permit Number</th><td>${escapeHtml(p.permitNumber)}</td><th>Permit Type</th><td>${escapeHtml(p.type)}</td></tr>
             <tr><th>Work Location</th><td>${escapeHtml(p.location)}</td><th>Current Status</th><td><strong>${escapeHtml(p.status)}</strong></td></tr>
@@ -2629,83 +2669,442 @@
       win.document.close();
     }
 
-    function sharePermitWhatsApp(permitId) {
-      const p = permits.find(x => x.id === permitId);
-      if (!p) return;
-      const text = [
-        `*WORK PERMIT (PTW)*`,
-        `• Number: ${p.permitNumber}`,
-        `• Type: ${p.type}`,
-        `• Location: ${p.location}`,
-        `• Status: ${p.status}`,
-        `• Current Holder: ${p.holderName}`,
-        `• Start Date: ${formatDateOnly(p.startDate || p.createdAt)}`,
-        `• End Date: ${formatDateOnly(p.endDate || p.validUntil)}`,
-        `• Portal: ${window.location.origin}${window.location.pathname}`
-      ].join('\n');
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    function isCoordinatorOrAdmin(user = currentUser) {
+      if (!user) return false;
+      if (isSystemAdmin(user)) return true;
+      const full = (user.fullName || '').trim().toLowerCase();
+      const uname = (user.username || '').trim().toLowerCase();
+      return full === 'tgs emm ptw coordinator' || uname === 'tgs emm ptw coordinator' || full.includes('tgs emm ptw coordinator');
     }
 
-    // =========================================================================
-    // 8. DASHBOARD RENDERING, REGISTRY VIEW & NOTIFICATIONS
-    // =========================================================================
+    function getTgsLogoSvg(heightPx = 68) {
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" style="height:${heightPx}px;width:auto;display:block;">
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- T Main Navy Block -->
+            <path d="M16 14 H266 C276 14 282 21 282 31 C282 41 276 48 266 48 H134 V228 C134 238 127 244 117 244 H111 C101 244 95 238 95 228 V48 H16 C6 48 2 41 2 31 C2 21 6 14 16 14 Z" fill="#102a83"/>
+            <!-- T Cyan Accent -->
+            <path d="M268 18 C276 20 280 26 280 33 C280 40 275 45 268 46" stroke="#0ea5e9" stroke-width="3.5"/>
+            <path d="M132 48 V224 H304" stroke="#0ea5e9" stroke-width="3.5"/>
+            <!-- G / S Interlocking Outer & Inner Loop -->
+            <path d="M174 56 H286 C300 56 308 64 308 77 C308 89 300 97 286 97 H194 V162 H324 C342 162 352 172 352 190 V222 C352 238 342 246 324 246 H144 C132 246 126 239 126 229 C126 219 132 213 144 213 H314 V194 H174 C160 194 152 186 152 172 V78 C152 64 160 56 174 56 Z" fill="#102a83"/>
+            <!-- G / S Cyan Highlight Lines -->
+            <path d="M176 59 H286 C297 59 304 66 304 76" stroke="#0ea5e9" stroke-width="3"/>
+            <path d="M190 95 V165 H324 C338 165 347 173 347 187 V220" stroke="#0ea5e9" stroke-width="3"/>
+            <!-- Right Block Element -->
+            <path d="M246 102 H336 C348 102 356 110 356 122 V136 C356 148 348 156 336 156 H314 C306 156 302 151 302 145 H246 C235 145 228 138 228 126 V120 C228 109 235 102 246 102 Z" fill="#102a83"/>
+          </g>
+        </svg>
+      `;
+    }
+
     function renderRegistryView() {
-      if (!currentUser || !canViewRegistry(currentUser)) return;
-      const sorted = [...permits].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      const badge = document.getElementById('registry-total-badge');
-      if (badge) badge.textContent = `${sorted.length} Records`;
+      if (!canViewRegistry(currentUser)) return;
+      const t = I18N[currentLang] || I18N.en;
+
+      const coordCard = document.getElementById('coordinator-report-card');
+      if (coordCard) {
+        const showCoord = isCoordinatorOrAdmin(currentUser);
+        coordCard.classList.toggle('hidden', !showCoord);
+        if (showCoord) {
+          const fromEl = document.getElementById('coord-report-from');
+          const toEl = document.getElementById('coord-report-to');
+          if (fromEl && !fromEl.value) {
+            fromEl.value = formatDateOnly(Date.now() - 30 * 24 * 3600 * 1000);
+          }
+          if (toEl && !toEl.value) {
+            toEl.value = formatDateOnly(Date.now());
+          }
+        }
+      }
+
+      const total = permits.length;
+      const hotCount = permits.filter(p => p.type === 'HOT').length;
+      const coldCount = permits.filter(p => p.type === 'COLD').length;
+      const breakingCount = permits.filter(p => p.type === 'BREAKING').length;
+      const sparkCount = permits.filter(p => p.type === 'SPARK').length;
+      const closedCount = permits.filter(p => p.status === 'CLOSED').length;
+      const closedRate = total ? Math.round((closedCount / total) * 100) : 0;
 
       const analyticsGrid = document.getElementById('hse-analytics-grid');
       if (analyticsGrid) {
-        const countType = (tp) => permits.filter(p => p.type === tp).length;
-        const countStatus = (st) => permits.filter(p => p.status === st).length;
         analyticsGrid.innerHTML = `
-          <div class="glass-card rounded-2xl p-3.5 border-l-4 border-red-500">
+          <div class="glass-card rounded-2xl p-4 border-l-4 border-red-500">
             <div class="text-[11px] font-bold text-slate-500">HOT Permits</div>
-            <div class="text-xl font-extrabold text-red-600 mt-0.5">${countType('HOT')}</div>
+            <div class="text-xl font-extrabold text-red-600 mt-1">${hotCount}</div>
           </div>
-          <div class="glass-card rounded-2xl p-3.5 border-l-4 border-sky-500">
+          <div class="glass-card rounded-2xl p-4 border-l-4 border-sky-500">
             <div class="text-[11px] font-bold text-slate-500">COLD Permits</div>
-            <div class="text-xl font-extrabold text-sky-600 mt-0.5">${countType('COLD')}</div>
+            <div class="text-xl font-extrabold text-sky-600 mt-1">${coldCount}</div>
           </div>
-          <div class="glass-card rounded-2xl p-3.5 border-l-4 border-amber-500">
-            <div class="text-[11px] font-bold text-slate-500">BREAKING</div>
-            <div class="text-xl font-extrabold text-amber-600 mt-0.5">${countType('BREAKING')}</div>
+          <div class="glass-card rounded-2xl p-4 border-l-4 border-amber-500">
+            <div class="text-[11px] font-bold text-slate-500">BREAKING Permits</div>
+            <div class="text-xl font-extrabold text-amber-600 mt-1">${breakingCount}</div>
           </div>
-          <div class="glass-card rounded-2xl p-3.5 border-l-4 border-purple-500">
-            <div class="text-[11px] font-bold text-slate-500">SPARK</div>
-            <div class="text-xl font-extrabold text-purple-600 mt-0.5">${countType('SPARK')}</div>
+          <div class="glass-card rounded-2xl p-4 border-l-4 border-purple-500">
+            <div class="text-[11px] font-bold text-slate-500">SPARK Permits</div>
+            <div class="text-xl font-extrabold text-purple-600 mt-1">${sparkCount}</div>
           </div>
-          <div class="glass-card rounded-2xl p-3.5 border-l-4 border-emerald-500">
+          <div class="glass-card rounded-2xl p-4 border-l-4 border-emerald-500">
             <div class="text-[11px] font-bold text-slate-500">Closed Rate</div>
-            <div class="text-xl font-extrabold text-emerald-600 mt-0.5">${permits.length ? Math.round((countStatus('CLOSED') / permits.length) * 100) : 0}%</div>
+            <div class="text-xl font-extrabold text-emerald-600 mt-1">${closedRate}% <span class="text-xs font-semibold text-slate-400">(${closedCount}/${total})</span></div>
           </div>
         `;
       }
 
+      const badge = document.getElementById('registry-total-badge');
+      if (badge) badge.textContent = `${total} Records`;
+
       const tbody = document.getElementById('registry-tbody');
       if (!tbody) return;
-      if (!sorted.length) {
-        tbody.innerHTML = '<tr><td colspan="10" class="py-8 text-center text-slate-400 font-bold">No permits registered in the log yet.</td></tr>';
+      if (!total) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400 font-bold">${escapeHtml(t.noPermits)}</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = sorted.map((p, idx) => `
+      tbody.innerHTML = permits.map((p, idx) => `
         <tr class="hover:bg-slate-50">
           <td class="py-3 px-4 font-bold text-slate-400">${idx + 1}</td>
           <td class="py-3 px-4 font-extrabold text-slate-900">${escapeHtml(p.permitNumber)}</td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-slate-100 font-extrabold text-[10px]">${escapeHtml(p.type)}</span></td>
-          <td class="py-3 px-4 font-semibold">${escapeHtml(p.location)}</td>
-          <td class="py-3 px-4 font-bold text-blue-700">${escapeHtml(p.issuedByName || '-')}</td>
-          <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(p.holderName || '-')}</td>
-          <td class="py-3 px-4 text-slate-600">${formatDateOnly(p.startDate || p.createdAt)}</td>
-          <td class="py-3 px-4 text-slate-600">${formatDateOnly(p.endDate || p.validUntil)}</td>
-          <td class="py-3 px-4 font-extrabold">${escapeHtml(p.status)}</td>
-          <td class="py-3 px-4">
-            <button type="button" onclick="printPermitPDFReport('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white font-bold text-[11px]">📄 PDF</button>
+          <td class="py-3 px-4 font-bold">${escapeHtml(p.type)}</td>
+          <td class="py-3 px-4">${escapeHtml(p.location)}</td>
+          <td class="py-3 px-4 font-semibold text-slate-700">${escapeHtml(p.issuedByName || '-')}</td>
+          <td class="py-3 px-4 font-extrabold text-slate-900">${escapeHtml(p.holderName || '-')}</td>
+          <td class="py-3 px-4">${formatDateOnly(p.startDate || p.createdAt)}</td>
+          <td class="py-3 px-4">${formatDateOnly(p.endDate || p.validUntil)}</td>
+          <td class="py-3 px-4 font-bold">${escapeHtml(p.status)}</td>
+          <td class="py-3 px-4 flex flex-wrap gap-1">
+            <button type="button" onclick="openAuditModal('${p.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Log</button>
+            <button type="button" onclick="printPermitPDFReport('${p.id}')" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold">PDF</button>
           </td>
         </tr>
       `).join('');
+    }
+
+    function generateCoordinatorDetailedReport(format = 'pdf') {
+      if (!isCoordinatorOrAdmin(currentUser)) {
+        showToast('Permission Denied: Only TGS EMM PTW Coordinator or System Administrator can generate this report.', 'error');
+        return;
+      }
+
+      const fromStr = document.getElementById('coord-report-from')?.value;
+      const toStr = document.getElementById('coord-report-to')?.value;
+
+      if (!fromStr || !toStr) {
+        showToast(currentLang === 'ar' ? 'يرجى تحديد تاريخ البداية وتاريخ النهاية.' : 'Please select both From Date and To Date.', 'error');
+        return;
+      }
+      if (toStr < fromStr) {
+        showToast(currentLang === 'ar' ? 'تاريخ النهاية يجب أن يكون بعد أو يساوي تاريخ البداية.' : 'To Date cannot be earlier than From Date.', 'error');
+        return;
+      }
+
+      const periodPermits = permits.filter(p => {
+        const pStart = formatDateOnly(p.startDate || p.createdAt);
+        const pEnd = formatDateOnly(p.endDate || p.validUntil);
+        const pCreated = formatDateOnly(p.createdAt);
+        const dateOverlap = !(pEnd < fromStr || pStart > toStr);
+        const createdInRange = pCreated >= fromStr && pCreated <= toStr;
+        return dateOverlap || createdInRange;
+      });
+
+      const fromMs = new Date(fromStr + 'T00:00:00').getTime();
+      const toMs = parseEndDateEndOfDayMs(toStr);
+
+      let handoversInitiated = 0;
+      let handoversAccepted = 0;
+      let handoversRejected = 0;
+      let renewalsCount = 0;
+      const handoverEvents = [];
+
+      permits.forEach(p => {
+        (p.logs || []).forEach(l => {
+          if ((l.ts || 0) >= fromMs && (l.ts || 0) <= toMs) {
+            const act = String(l.action || '');
+            if (/initiated custody handover|initiated handover/i.test(act)) {
+              handoversInitiated++;
+              handoverEvents.push({ ts: l.ts, permitNumber: p.permitNumber, type: p.type, location: p.location, actor: l.actor, action: act });
+            } else if (/accepted custody/i.test(act)) {
+              handoversAccepted++;
+              handoverEvents.push({ ts: l.ts, permitNumber: p.permitNumber, type: p.type, location: p.location, actor: l.actor, action: act });
+            } else if (/rejected custody handover/i.test(act)) {
+              handoversRejected++;
+              handoverEvents.push({ ts: l.ts, permitNumber: p.permitNumber, type: p.type, location: p.location, actor: l.actor, action: act });
+            } else if (/renewed permit/i.test(act)) {
+              renewalsCount++;
+            }
+          }
+        });
+      });
+
+      handoverEvents.sort((a, b) => b.ts - a.ts);
+
+      if (format === 'csv') {
+        const headers = ['Permit Number', 'Type', 'Location', 'Description', 'Issued By', 'Current Holder', 'Start Date', 'End Date', 'Status', 'Handover/Audit Events Count'];
+        const rows = periodPermits.map(p => [
+          p.permitNumber,
+          p.type,
+          p.location,
+          (p.description || '').replace(/[\r\n]+/g, ' '),
+          p.issuedByName || '',
+          p.holderName || '',
+          formatDateOnly(p.startDate || p.createdAt),
+          formatDateOnly(p.endDate || p.validUntil),
+          p.status,
+          (p.logs || []).length
+        ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+
+        const csvContent = '\uFEFF' + [
+          `"TGS EMM PTW Coordinator Detailed Report (${fromStr} to ${toStr})"`,
+          `"Total Permits: ${periodPermits.length} | Handovers Sent: ${handoversInitiated} | Accepted: ${handoversAccepted} | Rejected: ${handoversRejected} | Renewals: ${renewalsCount}"`,
+          '',
+          headers.join(','),
+          ...rows
+        ].join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `TGS_EMM_PTW_Detailed_Report_${fromStr}_to_${toStr}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Detailed CSV Report exported (${fromStr} to ${toStr})!`, 'success');
+        return;
+      }
+
+      const byType = { HOT: 0, COLD: 0, BREAKING: 0, SPARK: 0 };
+      const byStatus = { ACTIVE: 0, PENDING_HANDOVER: 0, PENDING_CLOSURE: 0, CLOSED: 0 };
+      const locationMap = {};
+      const userStatsMap = {};
+
+      periodPermits.forEach(p => {
+        if (byType[p.type] !== undefined) byType[p.type]++;
+        if (byStatus[p.status] !== undefined) byStatus[p.status]++;
+
+        const loc = (p.location || 'Unspecified').trim();
+        locationMap[loc] = (locationMap[loc] || 0) + 1;
+
+        const issuer = p.issuedByName || 'Unknown';
+        const holder = p.holderName || 'Unknown';
+        if (!userStatsMap[issuer]) userStatsMap[issuer] = { issued: 0, holding: 0 };
+        if (!userStatsMap[holder]) userStatsMap[holder] = { issued: 0, holding: 0 };
+        userStatsMap[issuer].issued++;
+        userStatsMap[holder].holding++;
+      });
+
+      const activePeriodPermits = periodPermits.filter(p => p.status === 'ACTIVE');
+      const closedPeriodPermits = periodPermits.filter(p => p.status === 'CLOSED');
+      const tgsLogoSvg = getTgsLogoSvg(74);
+
+      const locationRows = Object.entries(locationMap)
+        .sort((a, b) => b[1] - a[1])
+        .map(([loc, cnt]) => `<tr><td>${escapeHtml(loc)}</td><td><strong>${cnt}</strong></td></tr>`)
+        .join('') || '<tr><td colspan="2">No locations recorded in this period</td></tr>';
+
+      const userRows = Object.entries(userStatsMap)
+        .map(([uName, st]) => `<tr><td>${escapeHtml(uName)}</td><td>${st.issued}</td><td>${st.holding}</td></tr>`)
+        .join('') || '<tr><td colspan="3">No user activity in this period</td></tr>';
+
+      const activePermitsRows = activePeriodPermits.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${escapeHtml(p.permitNumber)}</strong></td>
+          <td>${escapeHtml(p.type)}</td>
+          <td>${escapeHtml(p.location)}</td>
+          <td>${escapeHtml(p.issuedByName || '-')}</td>
+          <td><strong>${escapeHtml(p.holderName || '-')}</strong></td>
+          <td>${formatDateOnly(p.startDate || p.createdAt)}</td>
+          <td>${formatDateOnly(p.endDate || p.validUntil)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="8">No active permits in selected date range.</td></tr>';
+
+      const closedPermitsRows = closedPeriodPermits.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${escapeHtml(p.permitNumber)}</strong></td>
+          <td>${escapeHtml(p.type)}</td>
+          <td>${escapeHtml(p.location)}</td>
+          <td>${escapeHtml(p.issuedByName || '-')}</td>
+          <td>${escapeHtml(p.closedBy || p.holderName || '-')}</td>
+          <td>${formatDateOnly(p.startDate || p.createdAt)}</td>
+          <td>${p.closedAt ? formatDateTime(p.closedAt) : formatDateOnly(p.endDate || p.validUntil)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="8">No closed permits in selected date range.</td></tr>';
+
+      const permitsRows = periodPermits.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${escapeHtml(p.permitNumber)}</strong></td>
+          <td>${escapeHtml(p.type)}</td>
+          <td>${escapeHtml(p.location)}</td>
+          <td>${escapeHtml(p.issuedByName || '-')}</td>
+          <td>${escapeHtml(p.holderName || '-')}</td>
+          <td>${formatDateOnly(p.startDate || p.createdAt)}</td>
+          <td>${formatDateOnly(p.endDate || p.validUntil)}</td>
+          <td>${escapeHtml(p.status)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="9">No permits found in selected date range.</td></tr>';
+
+      const handoverRows = handoverEvents.map(ev => `
+        <tr>
+          <td>${formatDateTime(ev.ts)}</td>
+          <td><strong>${escapeHtml(ev.permitNumber)}</strong> (${escapeHtml(ev.type)})</td>
+          <td>${escapeHtml(ev.location)}</td>
+          <td>${escapeHtml(ev.actor)}</td>
+          <td>${escapeHtml(ev.action)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5">No handover transactions recorded in selected date range.</td></tr>';
+
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast('Please allow pop-ups to view and print the detailed report.', 'warn');
+        return;
+      }
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>TGS EMM PTW Coordinator Detailed Report (${fromStr} to ${toStr})</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 24px; color: #0f172a; font-size: 12px; }
+            .header-banner { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #102a83; padding-bottom: 12px; margin-bottom: 12px; }
+            h1 { font-size: 20px; margin: 0; color: #102a83; }
+            h2 { font-size: 14px; margin-top: 22px; margin-bottom: 8px; background: #f1f5f9; padding: 6px 10px; border-left: 4px solid #102a83; }
+            .meta { color: #475569; margin-bottom: 16px; background: #f8fafc; padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; }
+            .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+            .kpi { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; }
+            .kpi.active-box { border-left: 4px solid #16a34a; background: #f0fdf4; }
+            .kpi.closed-box { border-left: 4px solid #475569; background: #f1f5f9; }
+            .kpi .lbl { font-size: 11px; color: #475569; font-weight: bold; }
+            .kpi .val { font-size: 19px; font-weight: bold; margin-top: 4px; color: #0f172a; }
+            table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 11px; }
+            th { background: #102a83; color: #ffffff; text-align: left; padding: 7px; border: 1px solid #cbd5e1; }
+            td { padding: 6px 7px; border: 1px solid #cbd5e1; }
+            tr:nth-child(even) td { background: #f8fafc; }
+          </style>
+        </head>
+        <body>
+          <div class="header-banner">
+            <div>
+              <h1>TGS EMM PTW Coordinator — Comprehensive Operations Report</h1>
+              <div style="font-size:12px;color:#0ea5e9;font-weight:bold;margin-top:4px;">Permit to Work (PTW) Management &amp; Handover System</div>
+            </div>
+            <div>${tgsLogoSvg}</div>
+          </div>
+
+          <div class="meta">
+            <strong>Reporting Period:</strong> ${escapeHtml(fromStr)} to ${escapeHtml(toStr)} &nbsp;|&nbsp;
+            <strong>Generated By:</strong> ${escapeHtml(currentUser.fullName)} &nbsp;|&nbsp;
+            <strong>Generated At:</strong> ${formatDateTime(Date.now())}
+          </div>
+
+          <h2>1. Executive Summary (Total, Active &amp; Closed Permits + Handovers)</h2>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="lbl">Total Permits in Period</div><div class="val">${periodPermits.length}</div></div>
+            <div class="kpi active-box"><div class="lbl">Active Permits (التصاريح الفعالة)</div><div class="val" style="color:#15803d;">${activePeriodPermits.length}</div></div>
+            <div class="kpi closed-box"><div class="lbl">Closed Permits (التصاريح المغلقة)</div><div class="val" style="color:#334155;">${closedPeriodPermits.length}</div></div>
+            <div class="kpi"><div class="lbl">Handovers Initiated</div><div class="val">${handoversInitiated}</div></div>
+            <div class="kpi"><div class="lbl">Handovers Accepted (Signed)</div><div class="val">${handoversAccepted}</div></div>
+            <div class="kpi"><div class="lbl">Handovers Rejected / Renewals</div><div class="val">${handoversRejected} / ${renewalsCount}</div></div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>HOT</th><th>COLD</th><th>BREAKING</th><th>SPARK</th>
+                <th>Active</th><th>Pending Handover</th><th>Pending Closure</th><th>Closed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>${byType.HOT}</strong></td>
+                <td><strong>${byType.COLD}</strong></td>
+                <td><strong>${byType.BREAKING}</strong></td>
+                <td><strong>${byType.SPARK}</strong></td>
+                <td><strong style="color:#15803d;">${byStatus.ACTIVE}</strong></td>
+                <td><strong>${byStatus.PENDING_HANDOVER}</strong></td>
+                <td><strong>${byStatus.PENDING_CLOSURE}</strong></td>
+                <td><strong>${byStatus.CLOSED}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2>2. Active Permits in Period / التصاريح الفعالة (${activePeriodPermits.length})</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Permit No.</th><th>Type</th><th>Location</th>
+                <th>Issued By</th><th>Current Holder</th><th>Start Date</th><th>End Date</th>
+              </tr>
+            </thead>
+            <tbody>${activePermitsRows}</tbody>
+          </table>
+
+          <h2>3. Closed Permits in Period / التصاريح المغلقة (${closedPeriodPermits.length})</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Permit No.</th><th>Type</th><th>Location</th>
+                <th>Issued By</th><th>Closed By</th><th>Start Date</th><th>Closed Date</th>
+              </tr>
+            </thead>
+            <tbody>${closedPermitsRows}</tbody>
+          </table>
+
+          <h2>4. Work Locations Breakdown</h2>
+          <table>
+            <thead><tr><th>Work Location</th><th>Permits Count</th></tr></thead>
+            <tbody>${locationRows}</tbody>
+          </table>
+
+          <h2>5. Personnel Activity (Issued vs. Current Custody)</h2>
+          <table>
+            <thead><tr><th>User Full Name</th><th>Permits Issued</th><th>Currently Holding</th></tr></thead>
+            <tbody>${userRows}</tbody>
+          </table>
+
+          <h2>6. All Permits Register (${fromStr} to ${toStr})</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Permit No.</th><th>Type</th><th>Location</th>
+                <th>Issued By</th><th>Current Holder</th><th>Start Date</th><th>End Date</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody>${permitsRows}</tbody>
+          </table>
+
+          <h2>7. Handover &amp; Custody Transfer Log (${fromStr} to ${toStr})</h2>
+          <table>
+            <thead><tr><th>Date &amp; Time</th><th>Permit</th><th>Location</th><th>Actor</th><th>Handover Action</th></tr></thead>
+            <tbody>${handoverRows}</tbody>
+          </table>
+
+          <script>window.onload = function() { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    function sharePermitWhatsApp(permitId) {
+      const p = permits.find(x => x.id === permitId);
+      if (!p) return;
+      const msgLines = [
+        `Permit to Work (PTW) Summary`,
+        `- Permit Number: ${p.permitNumber}`,
+        `- Permit Type: ${p.type}`,
+        `- Work Location: ${p.location}`,
+        `- Current Holder: ${p.holderName || '-'}`,
+        `- Start Date: ${formatDateOnly(p.startDate || p.createdAt)}`,
+        `- End Date: ${formatDateOnly(p.endDate || p.validUntil)}`,
+        `- Status: ${p.status}`
+      ].join('\n');
+      window.open(`https://wa.me/?text=${encodeURIComponent(msgLines)}`, '_blank');
     }
 
     function refreshAllUI() {
@@ -2713,7 +3112,9 @@
       const t = I18N[currentLang] || I18N.en;
       const sysAdmin = isSystemAdmin(currentUser);
 
-      const incomingList = permits.filter(p => p.status === 'PENDING_HANDOVER' && p.pendingToId === currentUser.id);
+      const incomingList = permits.filter(p =>
+        p.status === 'PENDING_HANDOVER' && p.pendingToId === currentUser.id
+      );
       const incBadge = document.getElementById('incoming-count-badge');
       if (incBadge) {
         incBadge.textContent = incomingList.length;
