@@ -283,8 +283,8 @@
                   <th class="py-3.5 px-4">Location</th>
                   <th class="py-3.5 px-4">Issued By</th>
                   <th class="py-3.5 px-4">Current Holder</th>
-                  <th class="py-3.5 px-4">Issued Date &amp; Time</th>
-                  <th class="py-3.5 px-4">Valid Until</th>
+                  <th class="py-3.5 px-4">Start Date</th>
+                  <th class="py-3.5 px-4">End Date</th>
                   <th class="py-3.5 px-4">Status</th>
                 </tr>
               </thead>
@@ -414,10 +414,17 @@
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-amber-500"></textarea>
         </div>
 
-        <div>
-          <label id="lbl-permit-hours" class="block text-xs font-bold text-slate-700 mb-1">Valid Until Date &amp; Time *</label>
-          <input id="new-permit-valid-until" type="datetime-local" required
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label id="lbl-permit-start-date" class="block text-xs font-bold text-slate-700 mb-1">Work Start Date *</label>
+            <input id="new-permit-start-date" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label id="lbl-permit-end-date" class="block text-xs font-bold text-slate-700 mb-1">Work End Date *</label>
+            <input id="new-permit-end-date" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+          </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -796,7 +803,8 @@
         handoverHint: 'If selected, an instant notification will be sent to the recipient to accept custody.',
         noneSelf: '-- Keep in My Custody (No Handover) --',
         permitDesc: 'Work Description *',
-        validUntilLabel: 'Valid Until Date & Time *',
+        startDateLabel: 'Work Start Date *',
+        endDateLabel: 'Work End Date *',
         issueBtn: 'Issue Permit',
         handoverTitle: 'Handover Permit Custody',
         hoRecipient: 'Select Recipient User *',
@@ -811,7 +819,8 @@
         expiringSoonTag: 'Expiring within 48 hours',
         holder: 'Current Holder',
         pendingTo: 'Pending Handover To',
-        validUntil: 'Valid Until',
+        startDate: 'Start Date',
+        endDate: 'End Date',
         acceptBtn: 'Accept',
         rejectBtn: 'Reject',
         reviewCloseBtn: 'Review Closure',
@@ -862,7 +871,8 @@
         handoverHint: 'في حال الاختيار، سيصل إشعار فوري للمستلم لقبول استلام التصريح.',
         noneSelf: '-- إبقاء التصريح بحوزتي (بدون تسليم) --',
         permitDesc: 'وصف العمل *',
-        validUntilLabel: 'صالح لغاية تاريخ ووقت *',
+        startDateLabel: 'تاريخ بدء العمل *',
+        endDateLabel: 'تاريخ انتهاء العمل *',
         issueBtn: 'إصدار التصريح',
         handoverTitle: 'تسليم عهدة التصريح',
         hoRecipient: 'اختر المستخدم المستلم *',
@@ -877,7 +887,8 @@
         expiringSoonTag: 'ينتهي خلال أقل من 48 ساعة',
         holder: 'الحامل الحالي',
         pendingTo: 'بانتظار استلام',
-        validUntil: 'صالح لغاية',
+        startDate: 'تاريخ بدء العمل',
+        endDate: 'تاريخ انتهاء العمل',
         acceptBtn: 'قبول',
         rejectBtn: 'رفض',
         reviewCloseBtn: 'مراجعة الإغلاق',
@@ -939,7 +950,8 @@
       setTxt('lbl-permit-handover-to', t.handoverTo);
       setTxt('hint-permit-handover-to', t.handoverHint);
       setTxt('lbl-permit-desc', t.permitDesc);
-      setTxt('lbl-permit-hours', t.validUntilLabel);
+      setTxt('lbl-permit-start-date', t.startDateLabel);
+      setTxt('lbl-permit-end-date', t.endDateLabel);
       setTxt('btn-submit-permit', t.issueBtn);
       setTxt('modal-handover-title', t.handoverTitle);
       setTxt('lbl-ho-recipient', t.hoRecipient);
@@ -1037,6 +1049,25 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
+    function formatDateOnly(val) {
+      if (!val) return '-';
+      if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return String(val);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function parseEndDateEndOfDayMs(dateStr) {
+      if (!dateStr) return NaN;
+      if (typeof dateStr === 'number') return dateStr;
+      const parts = String(dateStr).split('-').map(Number);
+      if (parts.length === 3 && !parts.some(isNaN)) {
+        return new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59, 999).getTime();
+      }
+      return new Date(dateStr).getTime();
+    }
+
     function openModal(id) {
       const el = document.getElementById(id);
       if (el) el.classList.remove('hidden');
@@ -1073,7 +1104,7 @@
           const daysApprox = hoursLeft >= 24
             ? `${Math.floor(hoursLeft / 24)}d ${hoursLeft % 24}h`
             : `${hoursLeft}h`;
-          const expiryStr = formatDateTime(p.validUntil);
+          const expiryStr = formatDateOnly(p.endDate || p.validUntil);
 
           // 1. Deterministic notification for Current Holder (User) - ENGLISH ONLY
           const holderNotifId = `ntf_exp_u_${p.id}_${p.validUntil}`;
@@ -1630,10 +1661,12 @@
       document.getElementById('new-permit-location').value = '';
       document.getElementById('new-permit-desc').value = '';
 
-      const defDate = new Date(Date.now() + 12 * 3600 * 1000);
       const pad = n => String(n).padStart(2, '0');
-      document.getElementById('new-permit-valid-until').value =
-        `${defDate.getFullYear()}-${pad(defDate.getMonth() + 1)}-${pad(defDate.getDate())}T${pad(defDate.getHours())}:${pad(defDate.getMinutes())}`;
+      const today = new Date();
+      const tomorrow = new Date(Date.now() + 24 * 3600 * 1000);
+      const toDateStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      document.getElementById('new-permit-start-date').value = toDateStr(today);
+      document.getElementById('new-permit-end-date').value = toDateStr(tomorrow);
 
       const sel = document.getElementById('new-permit-handover-user');
       const otherUsers = users.filter(u => u.active !== false && u.id !== currentUser.id);
@@ -1651,14 +1684,20 @@
       const type = document.getElementById('new-permit-type').value;
       const location = document.getElementById('new-permit-location').value.trim();
       const description = document.getElementById('new-permit-desc').value.trim();
-      const validUntilStr = document.getElementById('new-permit-valid-until').value;
+      const startDateStr = document.getElementById('new-permit-start-date').value;
+      const endDateStr = document.getElementById('new-permit-end-date').value;
       const handoverToId = document.getElementById('new-permit-handover-user').value;
 
-      if (!permitNumber || !location || !description || !validUntilStr) return;
+      if (!permitNumber || !location || !description || !startDateStr || !endDateStr) return;
 
-      const validUntilMs = new Date(validUntilStr).getTime();
+      const validUntilMs = parseEndDateEndOfDayMs(endDateStr);
       if (isNaN(validUntilMs)) {
-        showToast('Invalid expiration date and time.', 'error');
+        showToast('Invalid work end date.', 'error');
+        return;
+      }
+
+      if (endDateStr < startDateStr) {
+        showToast(currentLang === 'ar' ? 'تاريخ انتهاء العمل يجب أن يكون بعد أو يساوي تاريخ البدء.' : 'Work end date cannot be earlier than start date.', 'error');
         return;
       }
 
@@ -1679,14 +1718,16 @@
         pendingToId: recipient ? recipient.id : null,
         pendingToName: recipient ? recipient.fullName : null,
         createdAt: now,
+        startDate: startDateStr,
+        endDate: endDateStr,
         validUntil: validUntilMs,
         updatedAt: now,
         logs: [{
           ts: now,
           actor: currentUser.fullName,
           action: recipient
-            ? `Issued permit (${type}) at ${location} and initiated handover to ${recipient.fullName}`
-            : `Issued permit (${type}) at ${location} valid until ${formatDateTime(validUntilMs)}`
+            ? `Issued permit (${type}) at ${location} (${startDateStr} to ${endDateStr}) and initiated handover to ${recipient.fullName}`
+            : `Issued permit (${type}) at ${location} (Start: ${startDateStr}, End: ${endDateStr})`
         }]
       };
 
@@ -1697,7 +1738,7 @@
         toUserId: 'ADMIN_ALL',
         toRole: 'ADMIN',
         title: `New Work Permit Issued: ${permitNumber}`,
-        body: `${currentUser.fullName} issued ${type} permit ${permitNumber} at ${location} (Valid until ${formatDateTime(validUntilMs)}).`,
+        body: `${currentUser.fullName} issued ${type} permit ${permitNumber} at ${location} (Start: ${startDateStr}, End: ${endDateStr}).`,
         ts: now,
         read: false
       };
@@ -1746,7 +1787,8 @@
         `- Permit Number: ${permit.permitNumber}`,
         `- Permit Type: ${permit.type}`,
         `- Work Location: ${permit.location}`,
-        `- Valid Until: ${formatDateTime(permit.validUntil)}`,
+        `- Start Date: ${formatDateOnly(permit.startDate || permit.createdAt)}`,
+        `- End Date: ${formatDateOnly(permit.endDate || permit.validUntil)}`,
         `Please log in to the web portal to accept or decline the permit handover:`,
         `${directUrl}`
       ].join('\n');
@@ -2120,18 +2162,19 @@
       }
       const now = Date.now();
       const baseTime = Math.max(now, p.validUntil || now);
-      p.validUntil = baseTime + 12 * 3600 * 1000;
+      p.validUntil = baseTime + 24 * 3600 * 1000;
+      p.endDate = formatDateOnly(p.validUntil);
       p.updatedAt = now;
       p.logs = p.logs || [];
       p.logs.unshift({
         ts: now,
         actor: currentUser.fullName,
-        action: `Renewed permit validity (+12 hours) until ${formatDateTime(p.validUntil)}`
+        action: `Renewed permit (+1 day) until ${p.endDate}`
       });
 
       saveLocalState();
       refreshAllUI();
-      showToast(`Permit ${p.permitNumber} renewed (+12h)`, 'success');
+      showToast(`Permit ${p.permitNumber} renewed (+1 day)`, 'success');
       await publishRecordToCloud('permit', p);
       await checkExpiringPermitsNotifications();
     }
@@ -2188,7 +2231,8 @@
         `• Location: ${p.location}`,
         `• Status: ${p.status}`,
         `• Current Holder: ${p.holderName}`,
-        `• Valid Until: ${formatDateTime(p.validUntil)}`,
+        `• Start Date: ${formatDateOnly(p.startDate || p.createdAt)}`,
+        `• End Date: ${formatDateOnly(p.endDate || p.validUntil)}`,
         `• Portal: ${window.location.origin}${window.location.pathname}`
       ].join('\n');
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
@@ -2218,8 +2262,8 @@
           <td class="py-3 px-4 font-semibold">${escapeHtml(p.location)}</td>
           <td class="py-3 px-4 font-bold text-blue-700">${escapeHtml(p.issuedByName || '-')}</td>
           <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(p.holderName || '-')}</td>
-          <td class="py-3 px-4 text-slate-600">${formatDateTime(p.createdAt)}</td>
-          <td class="py-3 px-4 text-slate-600">${formatDateTime(p.validUntil)}</td>
+          <td class="py-3 px-4 text-slate-600">${formatDateOnly(p.startDate || p.createdAt)}</td>
+          <td class="py-3 px-4 text-slate-600">${formatDateOnly(p.endDate || p.validUntil)}</td>
           <td class="py-3 px-4 font-extrabold">${escapeHtml(p.status)}</td>
         </tr>
       `).join('');
@@ -2336,18 +2380,12 @@
 
               <div class="space-y-1 text-xs pt-1">
                 <div class="flex justify-between">
-                  <span class="text-slate-400 font-semibold">${escapeHtml(t.holder)}:</span>
-                  <span class="font-extrabold text-slate-800">${escapeHtml(p.holderName)}</span>
+                  <span class="text-slate-400 font-semibold">${escapeHtml(t.startDate)}:</span>
+                  <span class="font-bold text-slate-700">${formatDateOnly(p.startDate || p.createdAt)}</span>
                 </div>
-                ${p.status === 'PENDING_HANDOVER' && p.pendingToName ? `
-                  <div class="flex justify-between text-amber-700">
-                    <span class="font-semibold">${escapeHtml(t.pendingTo)}:</span>
-                    <span class="font-extrabold">${escapeHtml(p.pendingToName)}</span>
-                  </div>
-                ` : ''}
                 <div class="flex justify-between">
-                  <span class="text-slate-400 font-semibold">${escapeHtml(t.validUntil)}:</span>
-                  <span class="font-bold ${isExpiringSoon ? 'text-amber-700' : 'text-slate-700'}">${formatDateTime(p.validUntil)}</span>
+                  <span class="text-slate-400 font-semibold">${escapeHtml(t.endDate)}:</span>
+                  <span class="font-bold ${isExpiringSoon ? 'text-amber-700' : 'text-slate-700'}">${formatDateOnly(p.endDate || p.validUntil)}</span>
                 </div>
               </div>
             </div>
