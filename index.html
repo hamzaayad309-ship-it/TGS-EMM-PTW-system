@@ -253,6 +253,21 @@
 
         <!-- PERMITS CARDS GRID -->
         <div id="permits-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <!-- PAGINATION CONTROLS FOR LARGE DATASETS (>5000 PERMITS) -->
+        <div id="permits-pagination" class="hidden glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
+          <div id="pagination-info" class="text-slate-600">Page 1 of 1</div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-prev-page" onclick="changePermitsPage(-1)"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 disabled:opacity-40 transition">
+              ◀ Prev
+            </button>
+            <button type="button" id="btn-next-page" onclick="changePermitsPage(1)"
+              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-40 transition">
+              Next ▶
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- PERMITS REGISTRY VIEW (ADMIN / HSE VIEWER) -->
@@ -836,20 +851,32 @@
     const SESSION_KEY = 'ptw_enterprise_session_v10';
     const LANG_KEY = 'ptw_enterprise_lang_v10';
     const FIREBASE_CFG_KEY = 'ptw_custom_firebase_url_v10';
+    const IDB_NAME = 'ptw_enterprise_idb_v1';
+    const IDB_STORE = 'state_store';
     const TWO_DAYS_MS = 48 * 3600 * 1000;
+    const PERMITS_PER_PAGE = 24;
 
     let currentLang = localStorage.getItem(LANG_KEY) || 'en';
     let currentUser = null;
     let activeTab = 'my';
+    let currentPermitsPage = 1;
     let isSyncingNow = false;
     let eventSourceConn = null;
-
-    let users = [];
-    let permits = [];
-    let notifications = [];
-    let deletedPermitIds = [];
+    let idbInstance = null;
     let deletedUserIds = [];
     let deletedUsernames = [];
+    let deletedPermitIds = [];
+    let users = [{
+      id: 'usr_admin_master',
+      fullName: 'System Administrator',
+      username: 'admin',
+      password: '123',
+      role: 'ADMIN',
+      active: true,
+      updatedAt: 1700000000000
+    }];
+    let permits = [];
+    let notifications = [];
 
     const DEFAULT_ADMIN = {
       id: 'usr_admin_master',
@@ -1115,17 +1142,73 @@
         .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
     }
 
+    // =========================================================================
+    // 2. INDEXEDDB ENGINE FOR HIGH CAPACITY (>5,000 PERMITS + PHOTOS)
+    // =========================================================================
+    function openIndexedDB() {
+      return new Promise((resolve) => {
+        if (idbInstance) return resolve(idbInstance);
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = (ev) => {
+            idbInstance = ev.target.result;
+            resolve(idbInstance);
+          };
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    function readFromIndexedDB(key) {
+      return new Promise(async (resolve) => {
+        const db = await openIndexedDB();
+        if (!db) return resolve(null);
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function writeToIndexedDB(key, value) {
+      const db = await openIndexedDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const store = tx.objectStore(IDB_STORE);
+        store.put(value, key);
+      } catch (e) {}
+    }
+
+    function applyStateObject(parsed) {
+      if (!parsed || typeof parsed !== 'object') return;
+      users = Array.isArray(parsed.users) ? parsed.users : users;
+      permits = Array.isArray(parsed.permits) ? parsed.permits : permits;
+      notifications = Array.isArray(parsed.notifications) ? parsed.notifications : notifications;
+      deletedPermitIds = Array.isArray(parsed.deletedPermitIds) ? parsed.deletedPermitIds : deletedPermitIds;
+      deletedUserIds = Array.isArray(parsed.deletedUserIds) ? parsed.deletedUserIds : deletedUserIds;
+      deletedUsernames = Array.isArray(parsed.deletedUsernames) ? parsed.deletedUsernames : deletedUsernames;
+    }
+
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          users = Array.isArray(parsed.users) ? parsed.users : [];
-          permits = Array.isArray(parsed.permits) ? parsed.permits : [];
-          notifications = Array.isArray(parsed.notifications) ? parsed.notifications : [];
-          deletedPermitIds = Array.isArray(parsed.deletedPermitIds) ? parsed.deletedPermitIds : [];
-          deletedUserIds = Array.isArray(parsed.deletedUserIds) ? parsed.deletedUserIds : [];
-          deletedUsernames = Array.isArray(parsed.deletedUsernames) ? parsed.deletedUsernames : [];
+          applyStateObject(JSON.parse(raw));
         }
       } catch (e) {}
 
@@ -1135,146 +1218,59 @@
       saveLocalState();
     }
 
-    function saveLocalState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          users,
-          permits,
-          notifications: notifications.slice(0, 150),
-          deletedPermitIds,
-          deletedUserIds,
-          deletedUsernames
-        }));
-      } catch (e) {}
-    }
-
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const el = document.createElement('div');
-      const colors = {
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        error: 'bg-red-600 text-white border-red-500',
-        warn: 'bg-amber-500 text-slate-950 border-amber-400',
-        info: 'bg-slate-900 text-white border-slate-700'
-      };
-      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold flex items-center justify-between gap-2 transition-all ${colors[type] || colors.info}`;
-      el.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button" onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100 text-sm font-extrabold">&times;</button>`;
-      container.appendChild(el);
-      setTimeout(() => { if (el.parentElement) el.remove(); }, 4500);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function formatDateTime(ts) {
-      if (!ts) return '-';
-      const d = new Date(ts);
-      if (isNaN(d.getTime())) return String(ts);
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function formatDateOnly(val) {
-      if (!val) return '-';
-      if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
-      const d = new Date(val);
-      if (isNaN(d.getTime())) return String(val);
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    }
-
-    function parseEndDateEndOfDayMs(dateStr) {
-      if (!dateStr) return NaN;
-      if (typeof dateStr === 'number') return dateStr;
-      const parts = String(dateStr).split('-').map(Number);
-      if (parts.length === 3 && !parts.some(isNaN)) {
-        return new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59, 999).getTime();
-      }
-      return new Date(dateStr).getTime();
-    }
-
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
-    }
-
-    // =========================================================================
-    // 4. EXPIRY REMINDER ENGINE (48 HOURS / 2 DAYS BEFORE EXPIRATION)
-    // =========================================================================
-    async function checkExpiringPermitsNotifications() {
-      const now = Date.now();
-      let stateChanged = false;
-
-      for (const p of permits) {
-        if (!p || p.status === 'CLOSED' || !p.validUntil) continue;
-        const remainingMs = p.validUntil - now;
-
-        if (remainingMs > 0 && remainingMs <= TWO_DAYS_MS) {
-          const alertCycleKey = `${p.id}_${p.validUntil}`;
-          if (p.twoDayAlertSentFor === alertCycleKey) continue;
-
-          p.twoDayAlertSentFor = alertCycleKey;
-          p.updatedAt = now;
-          stateChanged = true;
-
-          const hoursLeft = Math.max(1, Math.round(remainingMs / 3600000));
-          const daysApprox = hoursLeft >= 24
-            ? `${Math.floor(hoursLeft / 24)}d ${hoursLeft % 24}h`
-            : `${hoursLeft}h`;
-          const expiryStr = formatDateOnly(p.endDate || p.validUntil);
-
-          const holderNotifId = `ntf_exp_u_${p.id}_${p.validUntil}`;
-          if (!notifications.some(n => n.id === holderNotifId)) {
-            const userNotif = {
-              id: holderNotifId,
-              toUserId: p.holderId,
-              toRole: 'USER',
-              title: `Permit Expiring Within 48 Hours: ${p.permitNumber}`,
-              body: `Work Permit ${p.permitNumber} (${p.type}) at ${p.location} will expire in ${daysApprox} (${expiryStr}). Please renew or submit closure photos.`,
-              ts: now,
-              read: false
-            };
-            notifications.unshift(userNotif);
-            publishRecordToCloud('notif', userNotif);
+    async function hydrateLargeStateFromIDB() {
+      const idbState = await readFromIndexedDB('full_state');
+      if (idbState && typeof idbState === 'object') {
+        const idbPermitsCount = Array.isArray(idbState.permits) ? idbState.permits.length : 0;
+        if (idbPermitsCount >= permits.length) {
+          applyStateObject(idbState);
+          if (!users.some(u => u.id === DEFAULT_ADMIN.id || (u.username && u.username.toLowerCase() === 'admin'))) {
+            users.unshift({ ...DEFAULT_ADMIN });
           }
-
-          const adminNotifId = `ntf_exp_a_${p.id}_${p.validUntil}`;
-          if (!notifications.some(n => n.id === adminNotifId)) {
-            const adminNotif = {
-              id: adminNotifId,
-              toUserId: 'ADMIN_ALL',
-              toRole: 'ADMIN',
-              title: `System Alert - Permit Expiring Soon: ${p.permitNumber}`,
-              body: `Permit ${p.permitNumber} (${p.type}) held by ${p.holderName} at ${p.location} expires in ${daysApprox} (${expiryStr}).`,
-              ts: now,
-              read: false
-            };
-            notifications.unshift(adminNotif);
-            publishRecordToCloud('notif', adminNotif);
+          if (currentUser) {
+            if (activeTab === 'admin' && isSystemAdmin()) renderAdminPanel();
+            else if (activeTab === 'registry' && canViewRegistry()) renderRegistryView();
+            else refreshAllUI();
           }
-
-          if (currentUser && (isSystemAdmin() || currentUser.id === p.holderId)) {
-            showToast(`Alert: Permit ${p.permitNumber} expires within 2 days (${expiryStr})`, 'warn');
-          }
-
-          publishRecordToCloud('permit', p);
         }
       }
+    }
 
-      if (stateChanged) {
-        saveLocalState();
-        if (currentUser) refreshAllUI();
+    function saveLocalState() {
+      const snapshot = {
+        users,
+        permits,
+        notifications: notifications.slice(0, 200),
+        deletedPermitIds,
+        deletedUserIds,
+        deletedUsernames
+      };
+
+      writeToIndexedDB('full_state', snapshot);
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (e) {
+        // Fallback when localStorage quota is exceeded with >5,000 permits:
+        // keep slim records (without heavy base64 images) in localStorage while IndexedDB holds full data.
+        try {
+          const slimPermits = permits.map(p => {
+            const copy = { ...p };
+            delete copy.closureFirstPhoto;
+            delete copy.closureLastPhoto;
+            delete copy.paperPermitPhoto;
+            delete copy.lastHandoverSignature;
+            return copy;
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            users,
+            permits: slimPermits,
+            notifications: notifications.slice(0, 100),
+            deletedPermitIds,
+            deletedUserIds,
+            deletedUsernames
+          }));
+        } catch (e2) {}
       }
     }
 
@@ -2168,7 +2164,7 @@
       await publishRecordToCloud('permit', p);
     }
 
-    function compressImageFile(file, maxWidth = 900, quality = 0.65) {
+    function compressImageFile(file, maxWidth = 640, quality = 0.55) {
       return new Promise((resolve, reject) => {
         if (!file) return reject(new Error('No file'));
         const reader = new FileReader();
@@ -2767,9 +2763,31 @@
       });
 
       const grid = document.getElementById('permits-grid');
+      const paginationBar = document.getElementById('permits-pagination');
       if (!filtered.length) {
         grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-10 text-center text-slate-400 text-sm font-bold">${escapeHtml(t.noPermits)}</div>`;
+        if (paginationBar) paginationBar.classList.add('hidden');
         return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PERMITS_PER_PAGE));
+      if (currentPermitsPage > totalPages) currentPermitsPage = totalPages;
+      if (currentPermitsPage < 1) currentPermitsPage = 1;
+      const startIdx = (currentPermitsPage - 1) * PERMITS_PER_PAGE;
+      const pageItems = filtered.slice(startIdx, startIdx + PERMITS_PER_PAGE);
+
+      if (paginationBar) {
+        if (filtered.length > PERMITS_PER_PAGE) {
+          paginationBar.classList.remove('hidden');
+          const infoEl = document.getElementById('pagination-info');
+          const prevBtn = document.getElementById('btn-prev-page');
+          const nextBtn = document.getElementById('btn-next-page');
+          if (infoEl) infoEl.textContent = `Showing ${startIdx + 1}-${Math.min(startIdx + PERMITS_PER_PAGE, filtered.length)} of ${filtered.length} (Page ${currentPermitsPage} / ${totalPages})`;
+          if (prevBtn) prevBtn.disabled = currentPermitsPage <= 1;
+          if (nextBtn) nextBtn.disabled = currentPermitsPage >= totalPages;
+        } else {
+          paginationBar.classList.add('hidden');
+        }
       }
 
       const typeColors = {
@@ -2788,7 +2806,7 @@
 
       const now = Date.now();
       const allowEdit = canEditPermits(currentUser);
-      grid.innerHTML = filtered.map(p => {
+      grid.innerHTML = pageItems.map(p => {
         const isHolder = p.holderId === currentUser.id;
         const isRecipient = p.status === 'PENDING_HANDOVER' && p.pendingToId === currentUser.id;
         const canManage = sysAdmin || isHolder;
@@ -2886,6 +2904,13 @@
           </div>
         `;
       }).join('');
+    }
+
+    function changePermitsPage(delta) {
+      currentPermitsPage += delta;
+      refreshAllUI();
+      const grid = document.getElementById('permits-grid');
+      if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function openNotificationsModal() {
@@ -3255,8 +3280,102 @@
     // =========================================================================
     // 10. BOOTSTRAP & AUTO-POLLING LOOP
     // =========================================================================
-    function initApp() {
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateOnly(val) {
+      if (!val) return '-';
+      if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val.trim())) {
+        return val.trim();
+      }
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return '-';
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function formatDateTime(val) {
+      if (!val) return '-';
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return '-';
+      return d.toLocaleString(currentLang === 'ar' ? 'ar-IQ' : 'en-GB', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function parseEndDateEndOfDayMs(dateStr) {
+      if (!dateStr || typeof dateStr !== 'string') return NaN;
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return NaN;
+      return new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59, 999).getTime();
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-red-600 text-white border-red-500',
+        warn: 'bg-amber-500 text-slate-950 border-amber-400',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs font-extrabold pointer-events-auto transition ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
+      }, 3500);
+    }
+
+    async function checkExpiringPermitsNotifications() {
+      const now = Date.now();
+      let added = false;
+      for (const p of permits) {
+        if (!p || p.status === 'CLOSED') continue;
+        const rem = (p.validUntil || 0) - now;
+        if (rem > 0 && rem <= TWO_DAYS_MS && !p._expiringNotified) {
+          p._expiringNotified = true;
+          const n = {
+            id: `ntf_exp_${p.id}_${now}`,
+            toUserId: p.holderId || 'ADMIN_ALL',
+            toRole: 'USER',
+            title: `Permit Expiring Soon: ${p.permitNumber}`,
+            body: `Permit ${p.permitNumber} at ${p.location} expires within 48 hours (${formatDateOnly(p.endDate || p.validUntil)}).`,
+            ts: now,
+            read: false
+          };
+          notifications.unshift(n);
+          added = true;
+        }
+      }
+      if (added) saveLocalState();
+    }
+
+    async function initApp() {
       loadLocalState();
+      await hydrateLargeStateFromIDB();
       checkMagicInviteLink();
       applyLanguage();
 
