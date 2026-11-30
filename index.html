@@ -873,6 +873,48 @@
   </div>
 
   <!-- ======================================================================= -->
+  <!-- MODAL 13: RENEW EXPIRED PERMIT (NEW PERMIT NUMBER & DATES)              -->
+  <!-- ======================================================================= -->
+  <div id="renew-permit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">↻ Renew Expired Permit / تجديد تصريح منتهي</h3>
+        <button type="button" onclick="closeModal('renew-permit-modal')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="handleConfirmRenewPermit(event)" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="renew-old-permit-id" />
+        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-900 space-y-1">
+          <div class="font-extrabold">Previous Expired Permit / التصريح القديم المنتهي:</div>
+          <div id="renew-old-permit-label" class="font-bold"></div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">New Permit Number / رقم التصريح الجديد *</label>
+          <input id="renew-new-permit-number" type="text" required placeholder="e.g. PTW-2026-002"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-extrabold outline-none focus:border-amber-400" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Work Start Date / تاريخ بدء العمل *</label>
+            <input id="renew-new-start-date" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Work End Date / تاريخ انتهاء العمل *</label>
+            <input id="renew-new-end-date" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold outline-none focus:border-amber-400" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('renew-permit-modal')" class="lbl-cancel px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold shadow">
+            ↻ Issue Renewed Permit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- APPLICATION JAVASCRIPT ENGINE                                           -->
   <!-- ======================================================================= -->
   <script>
@@ -1290,8 +1332,6 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
       } catch (e) {
-        // Fallback when localStorage quota is exceeded with >5,000 permits:
-        // keep slim records (without heavy base64 images) in localStorage while IndexedDB holds full data.
         try {
           const slimPermits = permits.map(p => {
             const copy = { ...p };
@@ -2440,20 +2480,98 @@
         showToast(currentLang === 'ar' ? 'لا يمكن تجديد التصريح إلا بعد انتهاء تاريخه.' : 'Permit can only be renewed after its end date has expired.', 'warn');
         return;
       }
-      p.validUntil = now + 7 * 24 * 3600 * 1000;
-      p.endDate = formatDateOnly(p.validUntil);
-      p.updatedAt = now;
-      p.logs = p.logs || [];
-      p.logs.unshift({
+      document.getElementById('renew-old-permit-id').value = p.id;
+      document.getElementById('renew-old-permit-label').textContent = `${p.permitNumber} (${p.type}) - ${p.location} [Expired: ${formatDateOnly(p.endDate || p.validUntil)}]`;
+      document.getElementById('renew-new-permit-number').value = '';
+      document.getElementById('renew-new-start-date').value = formatDateOnly(now);
+      document.getElementById('renew-new-end-date').value = formatDateOnly(now + 24 * 3600 * 1000);
+      openModal('renew-permit-modal');
+    }
+
+    async function handleConfirmRenewPermit(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const oldPermitId = document.getElementById('renew-old-permit-id').value;
+      const newPermitNumber = document.getElementById('renew-new-permit-number').value.trim();
+      const startDateStr = document.getElementById('renew-new-start-date').value;
+      const endDateStr = document.getElementById('renew-new-end-date').value;
+
+      const oldP = permits.find(x => x.id === oldPermitId);
+      if (!oldP || !newPermitNumber || !startDateStr || !endDateStr) return;
+
+      if (endDateStr < startDateStr) {
+        showToast(currentLang === 'ar' ? 'تاريخ انتهاء العمل يجب أن يكون بعد أو يساوي تاريخ البدء.' : 'Work end date cannot be earlier than start date.', 'error');
+        return;
+      }
+
+      const validUntilMs = parseEndDateEndOfDayMs(endDateStr);
+      if (isNaN(validUntilMs)) {
+        showToast('Invalid work end date.', 'error');
+        return;
+      }
+
+      const now = Date.now();
+      const renewedPermit = {
+        id: 'ptw_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        permitNumber: newPermitNumber,
+        type: oldP.type,
+        location: oldP.location,
+        description: oldP.description,
+        status: 'ACTIVE',
+        issuedById: currentUser.id,
+        issuedByName: currentUser.fullName,
+        holderId: oldP.holderId || currentUser.id,
+        holderName: oldP.holderName || currentUser.fullName,
+        pendingToId: null,
+        pendingToName: null,
+        renewedFromPermitId: oldP.id,
+        renewedFromPermitNumber: oldP.permitNumber,
+        renewedAt: now,
+        renewedBy: currentUser.fullName,
+        createdAt: now,
+        startDate: startDateStr,
+        endDate: endDateStr,
+        validUntil: validUntilMs,
+        updatedAt: now,
+        logs: [{
+          ts: now,
+          actor: currentUser.fullName,
+          action: `Renewed permit as NEW permit ${newPermitNumber} from expired permit ${oldP.permitNumber} (${startDateStr} to ${endDateStr})`
+        }]
+      };
+
+      oldP.renewedToPermitId = renewedPermit.id;
+      oldP.renewedToPermitNumber = newPermitNumber;
+      oldP.updatedAt = now;
+      oldP.logs = oldP.logs || [];
+      oldP.logs.unshift({
         ts: now,
         actor: currentUser.fullName,
-        action: `Renewed permit (+7 days) until ${p.endDate}`
+        action: `Renewed into new permit ${newPermitNumber} (${startDateStr} to ${endDateStr})`
       });
 
+      permits.unshift(renewedPermit);
+
+      const renewNotif = {
+        id: 'ntf_ren_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        toUserId: 'ADMIN_ALL',
+        toRole: 'ADMIN',
+        title: `Permit Renewed: ${oldP.permitNumber} → ${newPermitNumber}`,
+        body: `${currentUser.fullName} renewed expired permit ${oldP.permitNumber} into new permit ${newPermitNumber} at ${oldP.location} (${startDateStr} to ${endDateStr}).`,
+        ts: now,
+        read: false
+      };
+      notifications.unshift(renewNotif);
+
       saveLocalState();
-      refreshAllUI();
-      showToast(`Permit ${p.permitNumber} renewed (+7 days) until ${p.endDate}`, 'success');
-      await publishRecordToCloud('permit', p);
+      closeModal('renew-permit-modal');
+      if (activeTab === 'registry') renderRegistryView();
+      else refreshAllUI();
+      showToast(`Renewed permit ${oldP.permitNumber} → New Permit ${newPermitNumber} created!`, 'success');
+
+      await publishRecordToCloud('permit', oldP);
+      await publishRecordToCloud('permit', renewedPermit);
+      await publishRecordToCloud('notif', renewNotif);
       await checkExpiringPermitsNotifications();
     }
 
@@ -3004,6 +3122,7 @@
 
       const activePeriodPermits = periodPermits.filter(p => p.status === 'ACTIVE' && !isPermitExpiredUnclosed(p, reportNow));
       const closedPeriodPermits = periodPermits.filter(p => p.status === 'CLOSED');
+      const renewedPeriodPermits = periodPermits.filter(p => Boolean(p.renewedFromPermitNumber));
       const tgsLogoSvg = getTgsLogoSvg(74);
 
       const locationRows = Object.entries(locationMap)
@@ -3040,6 +3159,19 @@
           <td>${p.closedAt ? formatDateTime(p.closedAt) : formatDateOnly(p.endDate || p.validUntil)}</td>
         </tr>
       `).join('') || '<tr><td colspan="8">No closed permits in selected date range.</td></tr>';
+
+      const renewedPermitsRows = renewedPeriodPermits.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong style="color:#102a83;">${escapeHtml(p.permitNumber)}</strong></td>
+          <td><strong style="color:#dc2626;">${escapeHtml(p.renewedFromPermitNumber)}</strong></td>
+          <td>${escapeHtml(p.type)}</td>
+          <td>${escapeHtml(p.location)}</td>
+          <td>${escapeHtml(p.renewedBy || p.issuedByName || '-')}</td>
+          <td>${formatDateOnly(p.startDate || p.createdAt)}</td>
+          <td>${formatDateOnly(p.endDate || p.validUntil)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="8">No renewed permits recorded in selected date range.</td></tr>';
 
       const permitsRows = periodPermits.map((p, i) => {
         const isExp = isPermitExpiredUnclosed(p, reportNow);
@@ -3132,8 +3264,8 @@
             <div class="kpi active-box"><div class="lbl">Active Permits (التصاريح الفعالة)</div><div class="val" style="color:#15803d;">${activePeriodPermits.length}</div></div>
             <div class="kpi closed-box"><div class="lbl">Closed Permits (التصاريح المغلقة)</div><div class="val" style="color:#334155;">${closedPeriodPermits.length}</div></div>
             <div class="kpi"><div class="lbl">Handovers Initiated</div><div class="val">${handoversInitiated}</div></div>
-            <div class="kpi"><div class="lbl">Handovers Accepted (Signed)</div><div class="val">${handoversAccepted}</div></div>
-            <div class="kpi"><div class="lbl">Handovers Rejected / Renewals</div><div class="val">${handoversRejected} / ${renewalsCount}</div></div>
+            <div class="kpi"><div class="lbl">Handovers Accepted</div><div class="val">${handoversAccepted}</div></div>
+            <div class="kpi"><div class="lbl">Handovers Rejected</div><div class="val">${handoversRejected}</div></div>
           </div>
 
           <table>
@@ -3180,19 +3312,30 @@
             <tbody>${closedPermitsRows}</tbody>
           </table>
 
-          <h2>4. Work Locations Breakdown</h2>
+          <h2>4. Renewed Permits in Period / التصاريح التي تم تجديدها (${renewedPeriodPermits.length})</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>New Permit No. / رقم التصريح الجديد</th><th>Old Expired Permit No. / رقم التصريح القديم المنتهي</th><th>Type</th><th>Location</th>
+                <th>Renewed By</th><th>Start Date</th><th>End Date</th>
+              </tr>
+            </thead>
+            <tbody>${renewedPermitsRows}</tbody>
+          </table>
+
+          <h2>5. Work Locations Breakdown</h2>
           <table>
             <thead><tr><th>Work Location</th><th>Permits Count</th></tr></thead>
             <tbody>${locationRows}</tbody>
           </table>
 
-          <h2>5. Personnel Activity (Issued vs. Current Custody)</h2>
+          <h2>6. Personnel Activity (Issued vs. Current Custody)</h2>
           <table>
             <thead><tr><th>User Full Name</th><th>Permits Issued</th><th>Currently Holding</th></tr></thead>
             <tbody>${userRows}</tbody>
           </table>
 
-          <h2>6. All Permits Register (${fromStr} to ${toStr})</h2>
+          <h2>7. All Permits Register (${fromStr} to ${toStr})</h2>
           <table>
             <thead>
               <tr>
@@ -3203,7 +3346,7 @@
             <tbody>${permitsRows}</tbody>
           </table>
 
-          <h2>7. Handover &amp; Custody Transfer Log (${fromStr} to ${toStr})</h2>
+          <h2>8. Handover &amp; Custody Transfer Log (${fromStr} to ${toStr})</h2>
           <table>
             <thead><tr><th>Date &amp; Time</th><th>Permit</th><th>Location</th><th>Actor</th><th>Handover Action</th></tr></thead>
             <tbody>${handoverRows}</tbody>
@@ -3395,6 +3538,20 @@
                 📍 ${escapeHtml(p.location)}
               </div>
 
+              ${p.renewedFromPermitNumber ? `
+                <div class="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-[11px] font-extrabold flex items-center gap-1.5">
+                  <span>↻</span>
+                  <span>Renewed from Expired Permit: ${escapeHtml(p.renewedFromPermitNumber)}</span>
+                </div>
+              ` : ''}
+
+              ${p.renewedToPermitNumber ? `
+                <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-extrabold flex items-center gap-1.5">
+                  <span>🔁</span>
+                  <span>Renewed into New Permit: ${escapeHtml(p.renewedToPermitNumber)}</span>
+                </div>
+              ` : ''}
+
               <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-100 leading-relaxed">
                 ${escapeHtml(p.description)}
               </p>
@@ -3438,7 +3595,7 @@
               ${(p.status === 'ACTIVE' || p.status === 'PENDING_HANDOVER') && canManage ? `
                 <button type="button" onclick="openHandoverModal('${p.id}')" class="py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">⇄ ${escapeHtml(t.handoverBtn)}</button>
                 ${p.status === 'PENDING_HANDOVER' && p.pendingToId ? `<button type="button" onclick="resendHandoverWhatsApp('${p.id}')" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">📲 WA Notify</button>` : ''}
-                ${isExpired ? `<button type="button" onclick="renewPermit('${p.id}')" class="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">↻ ${escapeHtml(t.renewBtn)} (+7d)</button>` : ''}
+                ${isExpired ? `<button type="button" onclick="renewPermit('${p.id}')" class="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">↻ ${escapeHtml(t.renewBtn)}</button>` : ''}
                 <button type="button" onclick="openClosureRequestModal('${p.id}')" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">🔒 ${escapeHtml(t.closeBtn)}</button>
               ` : ''}
 
