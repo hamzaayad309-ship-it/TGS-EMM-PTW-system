@@ -2694,6 +2694,21 @@
               <img src="${closurePhoto}" />
             </div>
           ` : ''}
+
+          <div style="margin-top:34px;padding-top:16px;border-top:2px solid #cbd5e1;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;font-size:12px;page-break-inside:avoid;">
+            <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;">
+              <div style="font-size:10px;color:#64748b;font-weight:bold;text-transform:uppercase;">Printed By (Username) / اسم المستخدم</div>
+              <div style="font-weight:bold;color:#0f172a;margin-top:8px;">${escapeHtml(exporterDisplay)}</div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;">
+              <div style="font-size:10px;color:#64748b;font-weight:bold;text-transform:uppercase;">Print Date / تاريخ الطباعة</div>
+              <div style="font-weight:bold;color:#0f172a;margin-top:8px;">${formatDateTime(Date.now())}</div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;">
+              <div style="font-size:10px;color:#64748b;font-weight:bold;text-transform:uppercase;">Signature / التوقيع</div>
+              <div style="border-bottom:1.5px solid #0f172a;height:28px;margin-top:4px;"></div>
+            </div>
+          </div>
           <script>window.onload = function() { window.print(); };<\/script>
         </body>
         </html>
@@ -3193,6 +3208,21 @@
             <thead><tr><th>Date &amp; Time</th><th>Permit</th><th>Location</th><th>Actor</th><th>Handover Action</th></tr></thead>
             <tbody>${handoverRows}</tbody>
           </table>
+
+          <div style="margin-top:36px;padding-top:16px;border-top:2px solid #102a83;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;font-size:12px;page-break-inside:avoid;">
+            <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;">
+              <div style="font-size:10px;color:#64748b;font-weight:bold;text-transform:uppercase;">Printed By (Username) / اسم المستخدم</div>
+              <div style="font-weight:bold;color:#0f172a;margin-top:10px;">${escapeHtml(exporterDisplay)}</div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;">
+              <div style="font-size:10px;color:#64748b;font-weight:bold;text-transform:uppercase;">Print Date / تاريخ الطباعة</div>
+              <div style="font-weight:bold;color:#0f172a;margin-top:10px;">${formatDateTime(Date.now())}</div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;">
+              <div style="font-size:10px;color:#64748b;font-weight:bold;text-transform:uppercase;">Signature / التوقيع</div>
+              <div style="border-bottom:1.5px solid #0f172a;height:32px;margin-top:4px;"></div>
+            </div>
+          </div>
 
           <script>window.onload = function() { window.print(); };<\/script>
         </body>
