@@ -2593,6 +2593,7 @@
         return;
       }
       const exporterName = getExporterDisplayName();
+      const nowMs = Date.now();
       const headers = ['Permit Number', 'Type', 'Location', 'Description', 'Issued By', 'Current Holder', 'Start Date', 'End Date', 'Status'];
       const rows = permits.map(p => [
         p.permitNumber,
@@ -2603,11 +2604,11 @@
         p.holderName || '',
         formatDateOnly(p.startDate || p.createdAt),
         formatDateOnly(p.endDate || p.validUntil),
-        p.status
+        getDetailedPermitStatusText(p, nowMs)
       ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
 
       const csvContent = '\uFEFF' + [
-        `"Exported By: ${exporterName} | Exported At: ${formatDateTime(Date.now())}"`,
+        `"Exported By: ${exporterName} | Exported At: ${formatDateTime(nowMs)}"`,
         '',
         headers.join(','),
         ...rows
@@ -2616,7 +2617,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `PTW_Registry_${formatDateOnly(Date.now())}.csv`;
+      link.download = `PTW_Registry_${formatDateOnly(nowMs)}.csv`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -2630,6 +2631,7 @@
       const closurePhoto = p.closureFirstPhoto || p.closureLastPhoto;
       const tgsLogoSvg = getTgsLogoSvg(64);
       const exporterDisplay = getExporterDisplayName();
+      const statusLabel = getDetailedPermitStatusText(p, Date.now());
       const logsHtml = (p.logs || []).map(l => `
         <tr>
           <td style="padding:6px;border:1px solid #cbd5e1;">${formatDateTime(l.ts)}</td>
@@ -2674,7 +2676,7 @@
           </div>
           <table>
             <tr><th>Permit Number</th><td>${escapeHtml(p.permitNumber)}</td><th>Permit Type</th><td>${escapeHtml(p.type)}</td></tr>
-            <tr><th>Work Location</th><td>${escapeHtml(p.location)}</td><th>Current Status</th><td><strong>${escapeHtml(p.status)}</strong></td></tr>
+            <tr><th>Work Location</th><td>${escapeHtml(p.location)}</td><th>Current Status</th><td><strong>${escapeHtml(statusLabel)}</strong></td></tr>
             <tr><th>Issued By</th><td>${escapeHtml(p.issuedByName || '-')}</td><th>Current Holder</th><td>${escapeHtml(p.holderName || '-')}</td></tr>
             <tr><th>Work Start Date</th><td>${formatDateOnly(p.startDate || p.createdAt)}</td><th>Work End Date</th><td>${formatDateOnly(p.endDate || p.validUntil)}</td></tr>
             <tr><th>Work Description</th><td colspan="3">${escapeHtml(p.description)}</td></tr>
@@ -2918,6 +2920,7 @@
 
       handoverEvents.sort((a, b) => b.ts - a.ts);
       const exporterDisplay = getExporterDisplayName();
+      const reportNow = Date.now();
 
       if (format === 'csv') {
         const headers = ['Permit Number', 'Type', 'Location', 'Description', 'Issued By', 'Current Holder', 'Start Date', 'End Date', 'Status', 'Handover/Audit Events Count'];
@@ -2930,13 +2933,13 @@
           p.holderName || '',
           formatDateOnly(p.startDate || p.createdAt),
           formatDateOnly(p.endDate || p.validUntil),
-          p.status,
+          getDetailedPermitStatusText(p, reportNow),
           (p.logs || []).length
         ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
 
         const csvContent = '\uFEFF' + [
           `"TGS EMM PTW Coordinator Detailed Report (${fromStr} to ${toStr})"`,
-          `"Exported By: ${exporterDisplay} | Exported At: ${formatDateTime(Date.now())}"`,
+          `"Exported By: ${exporterDisplay} | Exported At: ${formatDateTime(reportNow)}"`,
           `"Total Permits: ${periodPermits.length} | Handovers Sent: ${handoversInitiated} | Accepted: ${handoversAccepted} | Rejected: ${handoversRejected} | Renewals: ${renewalsCount}"`,
           '',
           headers.join(','),
@@ -2960,7 +2963,6 @@
       const byStatus = { ACTIVE: 0, EXPIRED: 0, PENDING_HANDOVER: 0, PENDING_CLOSURE: 0, CLOSED: 0 };
       const locationMap = {};
       const userStatsMap = {};
-      const reportNow = Date.now();
 
       periodPermits.forEach(p => {
         if (byType[p.type] !== undefined) byType[p.type]++;
@@ -3020,26 +3022,33 @@
         </tr>
       `).join('') || '<tr><td colspan="8">No closed permits in selected date range.</td></tr>';
 
-      const permitsRows = periodPermits.map((p, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td><strong>${escapeHtml(p.permitNumber)}</strong></td>
-          <td>${escapeHtml(p.type)}</td>
-          <td>${escapeHtml(p.location)}</td>
-          <td>${escapeHtml(p.issuedByName || '-')}</td>
-          <td>${escapeHtml(p.holderName || '-')}</td>
-          <td>${formatDateOnly(p.startDate || p.createdAt)}</td>
-          <td>${formatDateOnly(p.endDate || p.validUntil)}</td>
-          <td>${escapeHtml(p.status)}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="9">No permits found in selected date range.</td></tr>';
+      const permitsRows = periodPermits.map((p, i) => {
+        const isExp = isPermitExpiredUnclosed(p, reportNow);
+        const stText = getDetailedPermitStatusText(p, reportNow);
+        const stStyle = isExp
+          ? 'color:#dc2626;font-weight:bold;'
+          : (p.status === 'CLOSED' ? 'color:#475569;font-weight:bold;' : 'color:#15803d;font-weight:bold;');
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${escapeHtml(p.permitNumber)}</strong></td>
+            <td>${escapeHtml(p.type)}</td>
+            <td>${escapeHtml(p.location)}</td>
+            <td>${escapeHtml(p.issuedByName || '-')}</td>
+            <td>${escapeHtml(p.holderName || '-')}</td>
+            <td>${formatDateOnly(p.startDate || p.createdAt)}</td>
+            <td>${formatDateOnly(p.endDate || p.validUntil)}</td>
+            <td style="${stStyle}">${escapeHtml(stText)}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="9">No permits found in selected date range.</td></tr>';
 
       const handoverRows = handoverEvents.map(ev => `
         <tr>
           <td>${formatDateTime(ev.ts)}</td>
           <td><strong>${escapeHtml(ev.permitNumber)}</strong> (${escapeHtml(ev.type)})</td>
           <td>${escapeHtml(ev.location)}</td>
-          <td>${escapeHtml(ev.actor)}</td>
+          <td>${escapeHtml(ev.actor || '-')}</td>
           <td>${escapeHtml(ev.action)}</td>
         </tr>
       `).join('') || '<tr><td colspan="5">No handover transactions recorded in selected date range.</td></tr>';
