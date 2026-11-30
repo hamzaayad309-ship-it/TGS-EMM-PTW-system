@@ -3025,9 +3025,16 @@
       const permitsRows = periodPermits.map((p, i) => {
         const isExp = isPermitExpiredUnclosed(p, reportNow);
         const stText = getDetailedPermitStatusText(p, reportNow);
-        const stStyle = isExp
-          ? 'color:#dc2626;font-weight:bold;'
-          : (p.status === 'CLOSED' ? 'color:#475569;font-weight:bold;' : 'color:#15803d;font-weight:bold;');
+        let stStyle = 'color:#15803d;font-weight:bold;';
+        if (isExp) {
+          stStyle = 'color:#dc2626;font-weight:bold;';
+        } else if (p.status === 'CLOSED') {
+          stStyle = 'color:#475569;font-weight:bold;';
+        } else if (p.status === 'PENDING_HANDOVER') {
+          stStyle = 'color:#b45309;font-weight:bold;';
+        } else if (p.status === 'PENDING_CLOSURE') {
+          stStyle = 'color:#4338ca;font-weight:bold;';
+        }
         return `
           <tr>
             <td>${i + 1}</td>
