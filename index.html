@@ -208,7 +208,7 @@
       <!-- PERMITS DASHBOARD VIEW -->
       <section id="permits-section" class="space-y-6">
         <!-- KPI CARDS -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           <div class="glass-card rounded-2xl p-4">
             <div id="kpi-active-label" class="text-xs font-bold text-slate-500">Active Permits</div>
             <div id="kpi-active-val" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
@@ -218,10 +218,14 @@
             <div id="kpi-pending-val" class="text-2xl font-extrabold text-amber-500 mt-1">0</div>
           </div>
           <div class="glass-card rounded-2xl p-4">
+            <div id="kpi-expired-label" class="text-xs font-bold text-slate-500">Expired Permits</div>
+            <div id="kpi-expired-val" class="text-2xl font-extrabold text-red-600 mt-1">0</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
             <div id="kpi-closed-label" class="text-xs font-bold text-slate-500">Closed Permits</div>
             <div id="kpi-closed-val" class="text-2xl font-extrabold text-slate-700 mt-1">0</div>
           </div>
-          <div class="glass-card rounded-2xl p-4">
+          <div class="glass-card rounded-2xl p-4 col-span-2 sm:col-span-1">
             <div id="kpi-total-label" class="text-xs font-bold text-slate-500">Total Visible</div>
             <div id="kpi-total-val" class="text-2xl font-extrabold text-blue-600 mt-1">0</div>
           </div>
@@ -968,6 +972,7 @@
         newPermit: 'New Permit',
         activePermits: 'Active Permits',
         pendingHandovers: 'Pending Handovers',
+        expiredPermits: 'Expired Permits',
         closedPermits: 'Closed Permits',
         totalVisible: 'Total Visible',
         searchPlaceholder: 'Search permit number, location, holder...',
@@ -1040,6 +1045,7 @@
         newPermit: 'تصريح جديد',
         activePermits: 'التصاريح النشطة',
         pendingHandovers: 'بانتظار الاستلام / الإغلاق',
+        expiredPermits: 'التصاريح المنتهية',
         closedPermits: 'التصاريح المغلقة',
         totalVisible: 'إجمالي المعروض',
         searchPlaceholder: 'ابحث برقم التصريح، الموقع، أو حامل التصريح...',
@@ -1125,6 +1131,7 @@
       setTxt('btn-new-permit-text', t.newPermit);
       setTxt('kpi-active-label', t.activePermits);
       setTxt('kpi-pending-label', t.pendingHandovers);
+      setTxt('kpi-expired-label', t.expiredPermits);
       setTxt('kpi-closed-label', t.closedPermits);
       setTxt('kpi-total-label', t.totalVisible);
       setTxt('opt-all-types', t.allTypes);
@@ -3171,9 +3178,10 @@
           p.pendingToId === currentUser.id
         );
       }
-
+      const kpiNow = Date.now();
       document.getElementById('kpi-active-val').textContent = baseList.filter(p => p.status === 'ACTIVE').length;
       document.getElementById('kpi-pending-val').textContent = baseList.filter(p => p.status === 'PENDING_HANDOVER' || p.status === 'PENDING_CLOSURE').length;
+      document.getElementById('kpi-expired-val').textContent = baseList.filter(p => p.status !== 'CLOSED' && (p.validUntil || 0) > 0 && (p.validUntil - kpiNow) < 0).length;
       document.getElementById('kpi-closed-val').textContent = baseList.filter(p => p.status === 'CLOSED').length;
       document.getElementById('kpi-total-val').textContent = baseList.length;
 
