@@ -2811,6 +2811,11 @@
       `).join('');
     }
 
+    function isPermitExpiredUnclosed(p, nowMs = Date.now()) {
+      if (!p || p.status === 'CLOSED') return false;
+      return (p.validUntil || 0) > 0 && (p.validUntil - nowMs) < 0;
+    }
+
     function generateCoordinatorDetailedReport(format = 'pdf') {
       if (!isCoordinatorOrAdmin(currentUser)) {
         showToast('Permission Denied: Only TGS EMM PTW Coordinator or System Administrator can generate this report.', 'error');
@@ -2908,13 +2913,18 @@
       }
 
       const byType = { HOT: 0, COLD: 0, BREAKING: 0, SPARK: 0 };
-      const byStatus = { ACTIVE: 0, PENDING_HANDOVER: 0, PENDING_CLOSURE: 0, CLOSED: 0 };
+      const byStatus = { ACTIVE: 0, EXPIRED: 0, PENDING_HANDOVER: 0, PENDING_CLOSURE: 0, CLOSED: 0 };
       const locationMap = {};
       const userStatsMap = {};
+      const reportNow = Date.now();
 
       periodPermits.forEach(p => {
         if (byType[p.type] !== undefined) byType[p.type]++;
-        if (byStatus[p.status] !== undefined) byStatus[p.status]++;
+        if (isPermitExpiredUnclosed(p, reportNow)) {
+          byStatus.EXPIRED++;
+        } else if (byStatus[p.status] !== undefined) {
+          byStatus[p.status]++;
+        }
 
         const loc = (p.location || 'Unspecified').trim();
         locationMap[loc] = (locationMap[loc] || 0) + 1;
@@ -2927,7 +2937,7 @@
         userStatsMap[holder].holding++;
       });
 
-      const activePeriodPermits = periodPermits.filter(p => p.status === 'ACTIVE');
+      const activePeriodPermits = periodPermits.filter(p => p.status === 'ACTIVE' && !isPermitExpiredUnclosed(p, reportNow));
       const closedPeriodPermits = periodPermits.filter(p => p.status === 'CLOSED');
       const tgsLogoSvg = getTgsLogoSvg(74);
 
@@ -3051,7 +3061,7 @@
             <thead>
               <tr>
                 <th>HOT</th><th>COLD</th><th>BREAKING</th><th>SPARK</th>
-                <th>Active</th><th>Pending Handover</th><th>Pending Closure</th><th>Closed</th>
+                <th>Active</th><th>Expired (Unclosed)</th><th>Pending Handover</th><th>Pending Closure</th><th>Closed</th>
               </tr>
             </thead>
             <tbody>
@@ -3061,6 +3071,7 @@
                 <td><strong>${byType.BREAKING}</strong></td>
                 <td><strong>${byType.SPARK}</strong></td>
                 <td><strong style="color:#15803d;">${byStatus.ACTIVE}</strong></td>
+                <td><strong style="color:#dc2626;">${byStatus.EXPIRED}</strong></td>
                 <td><strong>${byStatus.PENDING_HANDOVER}</strong></td>
                 <td><strong>${byStatus.PENDING_CLOSURE}</strong></td>
                 <td><strong>${byStatus.CLOSED}</strong></td>
@@ -3179,9 +3190,9 @@
         );
       }
       const kpiNow = Date.now();
-      document.getElementById('kpi-active-val').textContent = baseList.filter(p => p.status === 'ACTIVE').length;
+      document.getElementById('kpi-active-val').textContent = baseList.filter(p => p.status === 'ACTIVE' && !isPermitExpiredUnclosed(p, kpiNow)).length;
       document.getElementById('kpi-pending-val').textContent = baseList.filter(p => p.status === 'PENDING_HANDOVER' || p.status === 'PENDING_CLOSURE').length;
-      document.getElementById('kpi-expired-val').textContent = baseList.filter(p => p.status !== 'CLOSED' && (p.validUntil || 0) > 0 && (p.validUntil - kpiNow) < 0).length;
+      document.getElementById('kpi-expired-val').textContent = baseList.filter(p => isPermitExpiredUnclosed(p, kpiNow)).length;
       document.getElementById('kpi-closed-val').textContent = baseList.filter(p => p.status === 'CLOSED').length;
       document.getElementById('kpi-total-val').textContent = baseList.length;
 
@@ -3191,7 +3202,13 @@
 
       const filtered = baseList.filter(p => {
         if (fType !== 'ALL' && p.type !== fType) return false;
-        if (fStatus !== 'ALL' && p.status !== fStatus) return false;
+        if (fStatus !== 'ALL') {
+          if (fStatus === 'ACTIVE') {
+            if (p.status !== 'ACTIVE' || isPermitExpiredUnclosed(p, kpiNow)) return false;
+          } else if (p.status !== fStatus) {
+            return false;
+          }
+        }
         if (q) {
           const hay = `${p.permitNumber} ${p.location} ${p.holderName} ${p.description}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -3248,9 +3265,12 @@
         const isRecipient = p.status === 'PENDING_HANDOVER' && p.pendingToId === currentUser.id;
         const canManage = sysAdmin || isHolder;
         const remMs = (p.validUntil || 0) - now;
-        const isExpired = p.status !== 'CLOSED' && (p.validUntil || 0) > 0 && remMs < 0;
+        const isExpired = isPermitExpiredUnclosed(p, now);
         const isExpiringSoon = p.status !== 'CLOSED' && remMs > 0 && remMs <= TWO_DAYS_MS;
         const hasPhotos = Boolean(p.closureFirstPhoto || p.closureLastPhoto || p.paperPermitPhoto);
+        const topStatusBadge = isExpired
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-red-100 text-red-700 border border-red-200">Expired - Not Closed</span>`
+          : (statusBadges[p.status] || '');
 
         return `
           <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition ${isExpired ? 'ring-2 ring-red-500' : (isExpiringSoon ? 'ring-2 ring-amber-400' : '')}">
@@ -3260,7 +3280,7 @@
                   <span class="text-base font-extrabold text-slate-900">${escapeHtml(p.permitNumber)}</span>
                   <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold border ${typeColors[p.type] || 'bg-slate-100 text-slate-700'}">${escapeHtml(p.type)}</span>
                 </div>
-                ${statusBadges[p.status] || ''}
+                ${topStatusBadge}
               </div>
 
               ${isExpired ? `
