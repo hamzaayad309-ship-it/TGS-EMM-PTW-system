@@ -2966,8 +2966,12 @@
 
       periodPermits.forEach(p => {
         if (byType[p.type] !== undefined) byType[p.type]++;
-        if (isPermitExpiredUnclosed(p, reportNow)) {
-          byStatus.EXPIRED++;
+        const isExp = isPermitExpiredUnclosed(p, reportNow);
+        if (p.status === 'CLOSED') {
+          byStatus.CLOSED++;
+        } else if (isExp || p.status === 'PENDING_CLOSURE') {
+          byStatus.PENDING_CLOSURE++;
+          if (isExp) byStatus.EXPIRED++;
         } else if (byStatus[p.status] !== undefined) {
           byStatus[p.status]++;
         }
@@ -3121,7 +3125,7 @@
             <thead>
               <tr>
                 <th>HOT</th><th>COLD</th><th>BREAKING</th><th>SPARK</th>
-                <th>Active</th><th>Expired (Unclosed)</th><th>Pending Handover</th><th>Pending Closure</th><th>Closed</th>
+                <th>Active</th><th>Expired (Unclosed)</th><th>Pending Handover</th><th>Pending Closure (Expired / Awaiting Close)</th><th>Closed</th>
               </tr>
             </thead>
             <tbody>
@@ -3133,7 +3137,7 @@
                 <td><strong style="color:#15803d;">${byStatus.ACTIVE}</strong></td>
                 <td><strong style="color:#dc2626;">${byStatus.EXPIRED}</strong></td>
                 <td><strong>${byStatus.PENDING_HANDOVER}</strong></td>
-                <td><strong>${byStatus.PENDING_CLOSURE}</strong></td>
+                <td><strong style="color:#4338ca;">${byStatus.PENDING_CLOSURE}</strong></td>
                 <td><strong>${byStatus.CLOSED}</strong></td>
               </tr>
             </tbody>
