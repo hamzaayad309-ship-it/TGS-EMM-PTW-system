@@ -110,7 +110,7 @@
   <div id="app-shell" class="hidden flex-1 flex flex-col">
     <!-- TOP HEADER -->
     <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-md">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="w-full px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
         <!-- Brand -->
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-base shadow">
@@ -170,7 +170,7 @@
 
       <!-- NAVIGATION TABS -->
       <div class="bg-slate-950/60 border-t border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 py-2">
+        <div class="w-full px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 py-2">
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="switchTab('all')" id="tab-all"
               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-amber-400 text-slate-950">
@@ -204,7 +204,7 @@
     </header>
 
     <!-- MAIN CONTENT AREA -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       <!-- PERMITS DASHBOARD VIEW -->
       <section id="permits-section" class="space-y-6">
         <!-- KPI CARDS -->
@@ -260,7 +260,7 @@
         </div>
 
         <!-- PERMITS CARDS GRID -->
-        <div id="permits-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="permits-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4"></div>
 
         <!-- PAGINATION CONTROLS FOR LARGE DATASETS (>5000 PERMITS) -->
         <div id="permits-pagination" class="hidden glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
@@ -337,7 +337,7 @@
                   <th class="py-3 px-4">Permit No.</th>
                   <th class="py-3 px-4">Type</th>
                   <th class="py-3 px-4">Location</th>
-                  <th class="py-3 px-4">Work Description</th>
+                  <th class="py-3 px-4 w-1/4">Work Description</th>
                   <th class="py-3 px-4">Issued By (User)</th>
                   <th class="py-3 px-4">Current Holder</th>
                   <th class="py-3 px-4">Start Date</th>
@@ -2942,7 +2942,7 @@
           <td class="py-3 px-4 font-extrabold text-slate-900">${escapeHtml(p.permitNumber)}</td>
           <td class="py-3 px-4 font-bold">${escapeHtml(p.type)}</td>
           <td class="py-3 px-4">${escapeHtml(p.location)}</td>
-          <td class="py-3 px-4 max-w-[240px] whitespace-normal break-words text-slate-700">${escapeHtml(p.description || '-')}</td>
+          <td class="py-3 px-4 whitespace-normal break-words text-slate-700">${escapeHtml(p.description || '-')}</td>
           <td class="py-3 px-4 font-semibold text-slate-700">${escapeHtml(p.issuedByName || '-')}</td>
           <td class="py-3 px-4 font-extrabold text-slate-900">${escapeHtml(p.holderName || '-')}</td>
           <td class="py-3 px-4">${formatDateOnly(p.startDate || p.createdAt)}</td>
