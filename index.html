@@ -172,8 +172,12 @@
       <div class="bg-slate-950/60 border-t border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 py-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="switchTab('my')" id="tab-my"
+            <button type="button" onclick="switchTab('all')" id="tab-all"
               class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-amber-400 text-slate-950">
+              <span>🌐</span> <span id="tab-all-label">All Site Permits</span>
+            </button>
+            <button type="button" onclick="switchTab('my')" id="tab-my"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
               <span>📋</span> <span id="tab-my-label">My Permits</span>
             </button>
             <button type="button" onclick="switchTab('incoming')" id="tab-incoming"
@@ -184,10 +188,6 @@
             <button type="button" onclick="switchTab('registry')" id="tab-registry"
               class="hidden px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
               <span>📒</span> <span id="tab-registry-label">Permits Registry</span>
-            </button>
-            <button type="button" onclick="switchTab('all')" id="tab-all"
-              class="hidden px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
-              <span>🌐</span> <span id="tab-all-label">All Site Permits</span>
             </button>
             <button type="button" onclick="switchTab('admin')" id="tab-admin"
               class="hidden px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-amber-300 hover:bg-slate-800 border border-amber-400/30">
@@ -236,6 +236,10 @@
           <input id="search-input" type="text" oninput="refreshAllUI()" placeholder="Search permit number, location, holder..."
             class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold outline-none focus:border-amber-400" />
           <div class="flex flex-wrap gap-2">
+            <select id="filter-location" onchange="refreshAllUI()"
+              class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white outline-none focus:border-amber-400 max-w-full sm:max-w-[240px]">
+              <option value="ALL" id="opt-all-locations">All Locations</option>
+            </select>
             <select id="filter-type" onchange="refreshAllUI()"
               class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white outline-none">
               <option value="ALL" id="opt-all-types">All Types</option>
@@ -333,6 +337,7 @@
                   <th class="py-3 px-4">Permit No.</th>
                   <th class="py-3 px-4">Type</th>
                   <th class="py-3 px-4">Location</th>
+                  <th class="py-3 px-4">Work Description</th>
                   <th class="py-3 px-4">Issued By (User)</th>
                   <th class="py-3 px-4">Current Holder</th>
                   <th class="py-3 px-4">Start Date</th>
@@ -986,7 +991,7 @@
 
     function canViewAllPermits(user = currentUser) {
       if (!user) return false;
-      return isSystemAdmin(user) || canEditPermits(user) || user.role === 'ADMIN' || user.role === 'HSE VIEWER';
+      return isSystemAdmin(user) || user.role === 'ADMIN';
     }
 
     const I18N = {
@@ -1018,6 +1023,7 @@
         closedPermits: 'Closed Permits',
         totalVisible: 'Total Visible',
         searchPlaceholder: 'Search permit number, location, holder...',
+        allLocations: 'All Work Locations',
         allTypes: 'All Types',
         allStatuses: 'All Statuses',
         statusActive: 'Active',
@@ -1091,6 +1097,7 @@
         closedPermits: 'التصاريح المغلقة',
         totalVisible: 'إجمالي المعروض',
         searchPlaceholder: 'ابحث برقم التصريح، الموقع، أو حامل التصريح...',
+        allLocations: 'جميع مواقع العمل',
         allTypes: 'جميع الأنواع',
         allStatuses: 'جميع الحالات',
         statusActive: 'نشط',
@@ -1176,6 +1183,7 @@
       setTxt('kpi-expired-label', t.expiredPermits);
       setTxt('kpi-closed-label', t.closedPermits);
       setTxt('kpi-total-label', t.totalVisible);
+      setTxt('opt-all-locations', t.allLocations);
       setTxt('opt-all-types', t.allTypes);
       setTxt('opt-all-statuses', t.allStatuses);
       setTxt('opt-status-active', t.statusActive);
@@ -1800,7 +1808,7 @@
       }
 
       if ((!sysAdmin && activeTab === 'admin') || (!allowAllPermits && activeTab === 'all') || (!allowRegistry && activeTab === 'registry')) {
-        activeTab = 'my';
+        activeTab = allowAllPermits ? 'all' : 'my';
       }
 
       switchTab(activeTab);
@@ -1820,10 +1828,10 @@
       const allowRegistry = canViewRegistry(currentUser);
       const allowAllPermits = canViewAllPermits(currentUser);
       if ((!sysAdmin && tab === 'admin') || (!allowAllPermits && tab === 'all') || (!allowRegistry && tab === 'registry')) {
-        tab = 'my';
+        tab = allowAllPermits ? 'all' : 'my';
       }
       activeTab = tab;
-      ['my', 'incoming', 'registry', 'all', 'admin'].forEach(t => {
+      ['all', 'my', 'incoming', 'registry', 'admin'].forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
         if (!btn) return;
         if ((t === 'admin' && !sysAdmin) || (t === 'all' && !allowAllPermits) || (t === 'registry' && !allowRegistry)) {
@@ -2923,7 +2931,7 @@
       const tbody = document.getElementById('registry-tbody');
       if (!tbody) return;
       if (!total) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400 font-bold">${escapeHtml(t.noPermits)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400 font-bold">${escapeHtml(t.noPermits)}</td></tr>`;
         return;
       }
 
@@ -2934,6 +2942,7 @@
           <td class="py-3 px-4 font-extrabold text-slate-900">${escapeHtml(p.permitNumber)}</td>
           <td class="py-3 px-4 font-bold">${escapeHtml(p.type)}</td>
           <td class="py-3 px-4">${escapeHtml(p.location)}</td>
+          <td class="py-3 px-4 max-w-[240px] whitespace-normal break-words text-slate-700">${escapeHtml(p.description || '-')}</td>
           <td class="py-3 px-4 font-semibold text-slate-700">${escapeHtml(p.issuedByName || '-')}</td>
           <td class="py-3 px-4 font-extrabold text-slate-900">${escapeHtml(p.holderName || '-')}</td>
           <td class="py-3 px-4">${formatDateOnly(p.startDate || p.createdAt)}</td>
@@ -3427,18 +3436,52 @@
           p.pendingToId === currentUser.id
         );
       }
+
+      const locSelect = document.getElementById('filter-location');
+      let fLocation = 'ALL';
+      if (locSelect) {
+        const prevVal = locSelect.value || 'ALL';
+        const locCounts = new Map();
+        baseList.forEach(p => {
+          const rawLoc = (p.location || '').trim();
+          if (!rawLoc) return;
+          const key = rawLoc.toLowerCase();
+          if (!locCounts.has(key)) {
+            locCounts.set(key, { label: rawLoc, count: 0 });
+          }
+          locCounts.get(key).count++;
+        });
+        const sortedLocs = Array.from(locCounts.entries()).sort((a, b) => a[1].label.localeCompare(b[1].label));
+        locSelect.innerHTML = `<option value="ALL">${escapeHtml(t.allLocations)} (${baseList.length})</option>` +
+          sortedLocs.map(([key, info]) =>
+            `<option value="${escapeHtml(key)}">📍 ${escapeHtml(info.label)} (${info.count})</option>`
+          ).join('');
+        if (prevVal !== 'ALL' && locCounts.has(prevVal)) {
+          locSelect.value = prevVal;
+          fLocation = prevVal;
+        } else {
+          locSelect.value = 'ALL';
+          fLocation = 'ALL';
+        }
+      }
+
       const kpiNow = Date.now();
-      document.getElementById('kpi-active-val').textContent = baseList.filter(p => p.status === 'ACTIVE' && !isPermitExpiredUnclosed(p, kpiNow)).length;
-      document.getElementById('kpi-pending-val').textContent = baseList.filter(p => p.status === 'PENDING_HANDOVER' || p.status === 'PENDING_CLOSURE').length;
-      document.getElementById('kpi-expired-val').textContent = baseList.filter(p => isPermitExpiredUnclosed(p, kpiNow)).length;
-      document.getElementById('kpi-closed-val').textContent = baseList.filter(p => p.status === 'CLOSED').length;
-      document.getElementById('kpi-total-val').textContent = baseList.length;
+      const kpiScopeList = fLocation === 'ALL'
+        ? baseList
+        : baseList.filter(p => (p.location || '').trim().toLowerCase() === fLocation);
+
+      document.getElementById('kpi-active-val').textContent = kpiScopeList.filter(p => p.status === 'ACTIVE' && !isPermitExpiredUnclosed(p, kpiNow)).length;
+      document.getElementById('kpi-pending-val').textContent = kpiScopeList.filter(p => p.status === 'PENDING_HANDOVER' || p.status === 'PENDING_CLOSURE').length;
+      document.getElementById('kpi-expired-val').textContent = kpiScopeList.filter(p => isPermitExpiredUnclosed(p, kpiNow)).length;
+      document.getElementById('kpi-closed-val').textContent = kpiScopeList.filter(p => p.status === 'CLOSED').length;
+      document.getElementById('kpi-total-val').textContent = kpiScopeList.length;
 
       const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
       const fType = document.getElementById('filter-type')?.value || 'ALL';
       const fStatus = document.getElementById('filter-status')?.value || 'ALL';
 
       const filtered = baseList.filter(p => {
+        if (fLocation !== 'ALL' && (p.location || '').trim().toLowerCase() !== fLocation) return false;
         if (fType !== 'ALL' && p.type !== fType) return false;
         if (fStatus !== 'ALL') {
           if (fStatus === 'ACTIVE') {
