@@ -205,6 +205,28 @@
 
     <!-- MAIN CONTENT AREA -->
     <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- PROMINENT LARGE-FONT EXPIRY ALERT BANNER ON MAIN SCREEN -->
+      <div id="main-expiry-banner" class="hidden rounded-3xl bg-gradient-to-r from-amber-50 via-orange-50 to-red-50 border-2 border-orange-500 shadow-lg p-5 sm:p-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl sm:text-4xl animate-bounce">⏰</span>
+            <div>
+              <h2 id="main-expiry-banner-title" class="text-lg sm:text-xl font-extrabold text-orange-950 leading-snug">
+                تنبيه هام: تصاريح عمل تقترب من الانتهاء (خلال يومين)
+              </h2>
+              <p id="main-expiry-banner-sub" class="text-sm sm:text-base font-bold text-orange-800">
+                يرجى اتخاذ اللازم بتجديد التصاريح أدناه أو إغلاقها قبل انتهاء صلاحيتها:
+              </p>
+            </div>
+          </div>
+          <button type="button" onclick="selectKpiQuickFilter('EXPIRING_2D')"
+            class="px-4 py-2.5 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white text-sm sm:text-base font-extrabold shadow transition cursor-pointer">
+            عرض التصاريح القريبة من الانتهاء
+          </button>
+        </div>
+        <div id="main-expiry-banner-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1"></div>
+      </div>
+
       <!-- PERMITS DASHBOARD VIEW -->
       <section id="permits-section" class="space-y-6">
         <!-- KPI CARDS (CLICKABLE FILTERS) -->
@@ -3611,8 +3633,74 @@
       window.open(waUrl, '_blank');
     }
 
+    function renderMainExpiryBanner() {
+      const banner = document.getElementById('main-expiry-banner');
+      const listEl = document.getElementById('main-expiry-banner-list');
+      const titleEl = document.getElementById('main-expiry-banner-title');
+      const subEl = document.getElementById('main-expiry-banner-sub');
+      if (!banner || !listEl || !currentUser) return;
+
+      const now = Date.now();
+      const anyAdmin = isAnyAdminAccount(currentUser);
+      const expiringForMe = permits.filter(p => {
+        if (!isPermitExpiringWithin2Days(p, now)) return false;
+        return anyAdmin || p.holderId === currentUser.id;
+      });
+
+      if (!expiringForMe.length) {
+        banner.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      if (titleEl) {
+        titleEl.textContent = currentLang === 'ar'
+          ? `⚠️ تنبيه هام (${expiringForMe.length}): تصاريح عمل ستنتهي خلال أقل من يومين`
+          : `⚠️ Important Alert (${expiringForMe.length}): Work Permits Expiring Within 2 Days`;
+      }
+      if (subEl) {
+        subEl.textContent = currentLang === 'ar'
+          ? 'يرجى تجديد التصريح أو إغلاقه قبل انتهاء صلاحيته:'
+          : 'Please renew or close these permits before they expire:';
+      }
+
+      listEl.innerHTML = expiringForMe.map(p => {
+        const endMs = p.validUntil || parseEndDateEndOfDayMs(p.endDate);
+        const hoursLeft = Math.max(1, Math.ceil((endMs - now) / (3600 * 1000)));
+        const endDateStr = formatDateOnly(p.endDate || endMs);
+        return `
+          <div class="p-4 rounded-2xl bg-white border-2 border-orange-300 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="text-base sm:text-lg font-extrabold text-slate-900">
+                🚨 ${escapeHtml(p.permitNumber)} <span class="text-sm font-extrabold text-orange-700">(${escapeHtml(p.type)})</span>
+              </div>
+              <div class="text-sm sm:text-base font-bold text-slate-700">
+                📍 ${escapeHtml(p.location)}
+              </div>
+              <div class="text-sm font-extrabold text-red-700">
+                👷 ${escapeHtml(p.holderName || '-')} &nbsp;|&nbsp; ⏳ ينتهي: ${endDateStr} (متبقي ~${hoursLeft} ساعة)
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button type="button" onclick="openClosureRequestModal('${p.id}')"
+                class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold cursor-pointer">
+                🔒 إغلاق
+              </button>
+              <button type="button" onclick="openExpiryReminderModal('${p.id}')"
+                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold cursor-pointer">
+                📲 واتساب
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      banner.classList.remove('hidden');
+    }
+
     function refreshAllUI() {
       if (!currentUser) return;
+      renderMainExpiryBanner();
       const t = I18N[currentLang] || I18N.en;
       const sysAdmin = isSystemAdmin(currentUser);
       const anyAdmin = isAnyAdminAccount(currentUser);
