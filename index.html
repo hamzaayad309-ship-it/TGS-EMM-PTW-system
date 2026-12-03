@@ -500,6 +500,67 @@
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold outline-none focus:border-amber-400"></textarea>
         </div>
 
+        <!-- SUPPORTING CERTIFICATES ACCORDION & INPUTS -->
+        <div class="rounded-2xl border border-slate-300 bg-slate-50 overflow-hidden">
+          <button type="button" onclick="toggleSupportingCertificatesPanel()"
+            class="w-full px-3.5 py-2.5 flex items-center justify-between text-left font-extrabold text-slate-800 hover:bg-slate-100 transition cursor-pointer">
+            <span class="flex items-center gap-2">
+              <span>📑 Supporting Certificates</span>
+              <span id="sup-cert-selected-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">0</span>
+            </span>
+            <span id="sup-cert-arrow" class="text-slate-500 text-xs transition-transform">▼</span>
+          </button>
+
+          <div id="supporting-certificates-panel" class="hidden p-3 pt-2 border-t border-slate-200 bg-white space-y-2">
+            <p class="text-[11px] text-slate-500 font-semibold mb-1">Select applicable certificate(s) and enter certificate number:</p>
+
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-2 flex-1 font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="sup-chk-elec" value="Electrical isolation" onchange="toggleSupCertInput('elec')" class="w-4 h-4 rounded accent-amber-500" />
+                <span>Electrical isolation</span>
+              </label>
+              <input type="text" id="sup-num-elec" disabled placeholder="Cert. No."
+                class="w-32 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400 outline-none focus:border-amber-400" />
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-2 flex-1 font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="sup-chk-mech" value="Mechanical isolation" onchange="toggleSupCertInput('mech')" class="w-4 h-4 rounded accent-amber-500" />
+                <span>Mechanical isolation</span>
+              </label>
+              <input type="text" id="sup-num-mech" disabled placeholder="Cert. No."
+                class="w-32 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400 outline-none focus:border-amber-400" />
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-2 flex-1 font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="sup-chk-conf" value="Confined spaces" onchange="toggleSupCertInput('conf')" class="w-4 h-4 rounded accent-amber-500" />
+                <span>Confined spaces</span>
+              </label>
+              <input type="text" id="sup-num-conf" disabled placeholder="Cert. No."
+                class="w-32 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400 outline-none focus:border-amber-400" />
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-2 flex-1 font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="sup-chk-scaf" value="Scaffolding" onchange="toggleSupCertInput('scaf')" class="w-4 h-4 rounded accent-amber-500" />
+                <span>Scaffolding</span>
+              </label>
+              <input type="text" id="sup-num-scaf" disabled placeholder="Cert. No."
+                class="w-32 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400 outline-none focus:border-amber-400" />
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-2 flex-1 font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="sup-chk-rad" value="Radiographic" onchange="toggleSupCertInput('rad')" class="w-4 h-4 rounded accent-amber-500" />
+                <span>Radiographic</span>
+              </label>
+              <input type="text" id="sup-num-rad" disabled placeholder="Cert. No."
+                class="w-32 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400 outline-none focus:border-amber-400" />
+            </div>
+          </div>
+        </div>
+
         <div>
           <label id="lbl-permit-handover-to" class="block font-bold text-slate-700 mb-1">Handover Permit To Another User (Optional)</label>
           <select id="new-permit-handover-user"
@@ -1922,6 +1983,70 @@
     let sigHasDrawn = false;
     let sigInitialized = false;
 
+    const SUPPORTING_CERT_KEYS = ['elec', 'mech', 'conf', 'scaf', 'rad'];
+
+    function toggleSupportingCertificatesPanel() {
+      const panel = document.getElementById('supporting-certificates-panel');
+      const arrow = document.getElementById('sup-cert-arrow');
+      if (!panel) return;
+      const willOpen = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !willOpen);
+      if (arrow) arrow.textContent = willOpen ? '▲' : '▼';
+    }
+
+    function toggleSupCertInput(key) {
+      const chk = document.getElementById(`sup-chk-${key}`);
+      const inp = document.getElementById(`sup-num-${key}`);
+      if (!chk || !inp) return;
+      inp.disabled = !chk.checked;
+      if (chk.checked) {
+        inp.focus();
+      } else {
+        inp.value = '';
+      }
+      updateSupportingCertsBadge();
+    }
+
+    function updateSupportingCertsBadge() {
+      const count = SUPPORTING_CERT_KEYS.filter(k => document.getElementById(`sup-chk-${k}`)?.checked).length;
+      const badge = document.getElementById('sup-cert-selected-badge');
+      if (!badge) return;
+      badge.textContent = count;
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    function collectSupportingCertificates() {
+      const selected = [];
+      for (const k of SUPPORTING_CERT_KEYS) {
+        const chk = document.getElementById(`sup-chk-${k}`);
+        const inp = document.getElementById(`sup-num-${k}`);
+        if (chk && chk.checked) {
+          selected.push({
+            type: chk.value,
+            number: (inp?.value || '').trim()
+          });
+        }
+      }
+      return selected;
+    }
+
+    function resetSupportingCertificatesForm() {
+      SUPPORTING_CERT_KEYS.forEach(k => {
+        const chk = document.getElementById(`sup-chk-${k}`);
+        const inp = document.getElementById(`sup-num-${k}`);
+        if (chk) chk.checked = false;
+        if (inp) {
+          inp.value = '';
+          inp.disabled = true;
+        }
+      });
+      const panel = document.getElementById('supporting-certificates-panel');
+      const arrow = document.getElementById('sup-cert-arrow');
+      if (panel) panel.classList.add('hidden');
+      if (arrow) arrow.textContent = '▼';
+      updateSupportingCertsBadge();
+    }
+
     function openNewPermitModal() {
       if (!currentUser) return;
       const t = I18N[currentLang] || I18N.en;
@@ -1930,6 +2055,7 @@
       document.getElementById('new-permit-type').value = 'HOT';
       document.getElementById('new-permit-location').value = '';
       document.getElementById('new-permit-desc').value = '';
+      resetSupportingCertificatesForm();
       document.getElementById('simops-warning-box').classList.add('hidden');
       document.getElementById('simops-ack-checkbox').checked = false;
 
@@ -1974,8 +2100,15 @@
       const startDateStr = document.getElementById('new-permit-start-date').value;
       const endDateStr = document.getElementById('new-permit-end-date').value;
       const handoverToId = document.getElementById('new-permit-handover-user').value;
+      const supportingCertificates = collectSupportingCertificates();
 
       if (!permitNumber || !location || !description || !startDateStr || !endDateStr) return;
+
+      const missingCertNum = supportingCertificates.find(c => !c.number);
+      if (missingCertNum) {
+        showToast(`Please enter the certificate number for ${missingCertNum.type}.`, 'error');
+        return;
+      }
 
       const validUntilMs = parseEndDateEndOfDayMs(endDateStr);
       if (isNaN(validUntilMs)) {
@@ -1989,18 +2122,22 @@
       }
 
       const conflicts = findSimopsConflicts(location, startDateStr, endDateStr);
-      const warnBox = document.getElementById('simops-warning-box');
-      const ackCheck = document.getElementById('simops-ack-checkbox');
-      if (conflicts.length > 0 && !ackCheck.checked) {
-        const listHtml = conflicts.map(c => `• <strong>${escapeHtml(c.permitNumber)}</strong> (${escapeHtml(c.type)}) at <em>${escapeHtml(c.location)}</em> [${formatDateOnly(c.startDate || c.createdAt)} → ${formatDateOnly(c.endDate || c.validUntil)}]`).join('<br/>');
-        document.getElementById('simops-warning-details').innerHTML = listHtml;
-        warnBox.classList.remove('hidden');
-        showToast(currentLang === 'ar' ? 'تنبيه SIMOPS: يوجد تصريح متزامن في نفس الموقع!' : 'SIMOPS Conflict Detected! Please review and confirm checkbox.', 'warn');
+      const simopsBox = document.getElementById('simops-warning-box');
+      const simopsAck = document.getElementById('simops-ack-checkbox');
+      if (conflicts.length > 0 && !simopsAck.checked) {
+        document.getElementById('simops-warning-details').innerHTML = conflicts.map(c =>
+          `<div>• <strong>${escapeHtml(c.permitNumber)}</strong> (${escapeHtml(c.type)}) at <em>${escapeHtml(c.location)}</em> [${formatDateOnly(c.startDate)} → ${formatDateOnly(c.endDate)}] — Holder: ${escapeHtml(c.holderName || '-')}</div>`
+        ).join('');
+        simopsBox.classList.remove('hidden');
+        showToast('⚠️ SIMOPS Conflict detected! Please verify and tick the checkbox to proceed.', 'warn');
         return;
       }
 
-      const now = Date.now();
       const recipient = handoverToId ? users.find(u => u.id === handoverToId) : null;
+      const now = Date.now();
+      const certSummaryText = supportingCertificates.length
+        ? ` | Supporting Certs: ${supportingCertificates.map(c => `${c.type} (${c.number})`).join(', ')}`
+        : '';
 
       const newPermit = {
         id: 'ptw_' + now + '_' + Math.random().toString(36).slice(2, 6),
@@ -2008,6 +2145,7 @@
         type,
         location,
         description,
+        supportingCertificates,
         status: recipient ? 'PENDING_HANDOVER' : 'ACTIVE',
         issuedById: currentUser.id,
         issuedByName: currentUser.fullName,
@@ -2024,51 +2162,94 @@
           ts: now,
           actor: currentUser.fullName,
           action: recipient
-            ? `Issued permit (${type}) at ${location} (${startDateStr} to ${endDateStr}) and initiated handover to ${recipient.fullName}`
-            : `Issued permit (${type}) at ${location} (Start: ${startDateStr}, End: ${endDateStr})`
+            ? `Issued permit (${type}) at ${location} (${startDateStr} to ${endDateStr}) and initiated handover to ${recipient.fullName}${certSummaryText}`
+            : `Issued permit (${type}) at ${location} (Start: ${startDateStr}, End: ${endDateStr})${certSummaryText}`
         }]
       };
 
       permits.unshift(newPermit);
 
-      const adminRegNotif = {
-        id: 'ntf_new_' + now + '_' + Math.random().toString(36).slice(2, 6),
-        toUserId: 'ADMIN_ALL',
-        toRole: 'ADMIN',
-        title: `New Work Permit Issued: ${permitNumber}`,
-        body: `${currentUser.fullName} issued ${type} permit ${permitNumber} at ${location} (Start: ${startDateStr}, End: ${endDateStr}).`,
-        ts: now,
-        read: false
-      };
-      notifications.unshift(adminRegNotif);
-
+      const createdNotifs = [];
       if (recipient) {
         const hoNotif = {
           id: 'ntf_ho_' + now + '_' + Math.random().toString(36).slice(2, 6),
           toUserId: recipient.id,
           toRole: 'USER',
           title: `Incoming Permit Handover: ${permitNumber}`,
-          body: `${currentUser.fullName} requested to handover permit ${permitNumber} (${type}) at ${location} to your custody.`,
+          body: `${currentUser.fullName} issued permit ${permitNumber} (${type}) at ${location} and requested handover to you.`,
           ts: now,
           read: false
         };
         notifications.unshift(hoNotif);
-        publishRecordToCloud('notif', hoNotif);
+        createdNotifs.push(hoNotif);
       }
 
       saveLocalState();
       closeModal('new-permit-modal');
-      if (activeTab === 'registry') renderRegistryView();
-      else refreshAllUI();
-      showToast(`Permit ${permitNumber} issued and logged!`, 'success');
-
-      if (recipient) {
-        sendHandoverWhatsAppAlert(newPermit, recipient, '');
-      }
+      refreshAllUI();
+      showToast(`Permit ${permitNumber} issued & synced!`, 'success');
 
       await publishRecordToCloud('permit', newPermit);
-      await publishRecordToCloud('notif', adminRegNotif);
+      for (const n of createdNotifs) await publishRecordToCloud('notif', n);
+      if (recipient) sendHandoverWhatsAppAlert(newPermit, recipient, '');
       await checkExpiringPermitsNotifications();
+    }
+
+    function openHandoverModal(permitId) {
+      const p = permits.find(x => x.id === permitId);
+      if (!p) return;
+      const t = I18N[currentLang] || I18N.en;
+      document.getElementById('handover-permit-id').value = p.id;
+      document.getElementById('handover-permit-label').textContent = `${p.permitNumber} (${p.type}) - ${p.location}`;
+      document.getElementById('handover-notes').value = '';
+      const sel = document.getElementById('handover-recipient-select');
+      const candidates = users.filter(u => u.active !== false && u.id !== p.holderId);
+      sel.innerHTML = `<option value="">${escapeHtml(t.selectUser)}</option>` +
+        candidates.map(u => `<option value="${u.id}">${escapeHtml(u.fullName)} (${escapeHtml(u.username)})</option>`).join('');
+      openModal('handover-modal');
+    }
+
+    async function handleInitiateHandover(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const permitId = document.getElementById('handover-permit-id').value;
+      const recId = document.getElementById('handover-recipient-select').value;
+      const notes = document.getElementById('handover-notes').value.trim();
+      const p = permits.find(x => x.id === permitId);
+      const rec = users.find(u => u.id === recId);
+      if (!p || !rec) return;
+
+      const now = Date.now();
+      p.status = 'PENDING_HANDOVER';
+      p.pendingToId = rec.id;
+      p.pendingToName = rec.fullName;
+      p.updatedAt = now;
+      p.logs = p.logs || [];
+      p.logs.unshift({
+        ts: now,
+        actor: currentUser.fullName,
+        action: `Initiated custody handover to ${rec.fullName}${notes ? ` — Notes: ${notes}` : ''}`
+      });
+
+      const hoNotif = {
+        id: 'ntf_ho_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        toUserId: rec.id,
+        toRole: 'USER',
+        title: `Incoming Handover Request: ${p.permitNumber}`,
+        body: `${currentUser.fullName} requested handover of permit ${p.permitNumber} (${p.type}) at ${p.location}.${notes ? ' Notes: ' + notes : ''}`,
+        ts: now,
+        read: false
+      };
+      notifications.unshift(hoNotif);
+
+      saveLocalState();
+      closeModal('handover-modal');
+      refreshAllUI();
+      showToast(`Handover request sent to ${rec.fullName}!`, 'success');
+
+      await publishRecordToCloud('permit', p);
+      await publishRecordToCloud('notif', hoNotif);
+      sendHandoverWhatsAppAlert(p, rec, notes);
     }
 
     function sendHandoverWhatsAppAlert(permit, recipient, notes = '') {
@@ -2081,127 +2262,29 @@
       const msgLines = [
         `Permit to Work (PTW) Handover Notification`,
         `Hello ${recipient.fullName},`,
-        `${currentUser.fullName} has sent you a request for the handover of a Permit to Work:`,
+        `${currentUser ? currentUser.fullName : 'PTW User'} has sent you a request for the handover of a Permit to Work:`,
         `- Permit Number: ${permit.permitNumber}`,
         `- Permit Type: ${permit.type}`,
         `- Work Location: ${permit.location}`,
         `- Start Date: ${formatDateOnly(permit.startDate || permit.createdAt)}`,
         `- End Date: ${formatDateOnly(permit.endDate || permit.validUntil)}`,
-        `Please log in to the web portal to accept or decline the permit handover:`,
-        `${directUrl}`
-      ].join('\n');
+        notes ? `- Notes: ${notes}` : '',
+        ``,
+        `Open Portal to Accept/Sign:`,
+        directUrl
+      ].filter(Boolean).join('\n');
 
-      const cleanPhone = normalizeDigits(recipient.phone || '').replace(/[^\d]/g, '');
+      const cleanPhone = recipient.phone ? normalizeDigits(recipient.phone).replace(/[^\d]/g, '') : '';
       const waUrl = cleanPhone
         ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msgLines)}`
         : `https://wa.me/?text=${encodeURIComponent(msgLines)}`;
-
       window.open(waUrl, '_blank');
     }
 
-    function openHandoverModal(permitId) {
-      const p = permits.find(x => x.id === permitId);
-      if (!p || p.status === 'CLOSED') return;
-      const t = I18N[currentLang] || I18N.en;
-      document.getElementById('handover-permit-id').value = p.id;
-      document.getElementById('handover-permit-label').textContent = `${p.permitNumber} (${p.type}) - ${p.location}`;
-      document.getElementById('handover-notes').value = '';
-
-      const sel = document.getElementById('handover-recipient-select');
-      const eligible = users.filter(u => u.active !== false && u.id !== p.holderId);
-      sel.innerHTML = `<option value="">${escapeHtml(t.selectUser)}</option>` +
-        eligible.map(u => `<option value="${u.id}">${escapeHtml(u.fullName)} (${escapeHtml(u.username)})</option>`).join('');
-
-      openModal('handover-modal');
-    }
-
-    async function handleInitiateHandover(e) {
-      e.preventDefault();
-      const permitId = document.getElementById('handover-permit-id').value;
-      const recipientId = document.getElementById('handover-recipient-select').value;
-      const notes = document.getElementById('handover-notes').value.trim();
-
-      const p = permits.find(x => x.id === permitId);
-      const recipient = users.find(u => u.id === recipientId);
-      if (!p || !recipient) return;
-
-      const now = Date.now();
-      p.status = 'PENDING_HANDOVER';
-      p.pendingToId = recipient.id;
-      p.pendingToName = recipient.fullName;
-      p.updatedAt = now;
-      p.logs = p.logs || [];
-      p.logs.unshift({
-        ts: now,
-        actor: currentUser.fullName,
-        action: `Initiated custody handover to ${recipient.fullName}${notes ? ' | Notes: ' + notes : ''}`
-      });
-
-      const hoNotif = {
-        id: 'ntf_ho_' + now + '_' + Math.random().toString(36).slice(2, 6),
-        toUserId: recipient.id,
-        toRole: 'USER',
-        title: `Permit Handover Request: ${p.permitNumber}`,
-        body: `${currentUser.fullName} initiated handover of permit ${p.permitNumber} (${p.location}) to you.${notes ? ' Notes: ' + notes : ''}`,
-        ts: now,
-        read: false
-      };
-      notifications.unshift(hoNotif);
-
-      saveLocalState();
-      closeModal('handover-modal');
-      refreshAllUI();
-      showToast(`Handover request sent to ${recipient.fullName}`, 'success');
-      sendHandoverWhatsAppAlert(p, recipient, notes);
-
-      await publishRecordToCloud('permit', p);
-      await publishRecordToCloud('notif', hoNotif);
-    }
-
-    async function respondToHandover(permitId, accept) {
-      const p = permits.find(x => x.id === permitId);
-      if (!p || p.status !== 'PENDING_HANDOVER' || p.pendingToId !== currentUser.id) return;
-
-      if (accept) {
-        openSignatureHandoverModal(p);
-        return;
-      }
-
-      const now = Date.now();
-      const prevHolderId = p.holderId;
-
-      p.status = 'ACTIVE';
-      p.pendingToId = null;
-      p.pendingToName = null;
-      p.updatedAt = now;
-      p.logs = p.logs || [];
-      p.logs.unshift({
-        ts: now,
-        actor: currentUser.fullName,
-        action: `Rejected custody handover of permit ${p.permitNumber}`
-      });
-
-      const rejNotif = {
-        id: 'ntf_ho_rej_' + now + '_' + Math.random().toString(36).slice(2, 6),
-        toUserId: prevHolderId,
-        toRole: 'USER',
-        title: `Handover Rejected: ${p.permitNumber}`,
-        body: `${currentUser.fullName} rejected the handover request for permit ${p.permitNumber}. Custody remains with you.`,
-        ts: now,
-        read: false
-      };
-      notifications.unshift(rejNotif);
-      publishRecordToCloud('notif', rejNotif);
-      showToast(`Handover rejected for ${p.permitNumber}`, 'warn');
-
-      saveLocalState();
-      refreshAllUI();
-      await publishRecordToCloud('permit', p);
-    }
-
-    function initSignaturePad() {
+    function initSignatureCanvas() {
+      if (sigInitialized) return;
       const canvas = document.getElementById('signature-canvas');
-      if (!canvas || sigInitialized) return;
+      if (!canvas) return;
       sigInitialized = true;
       const ctx = canvas.getContext('2d');
       ctx.lineWidth = 2.5;
@@ -2209,38 +2292,37 @@
       ctx.strokeStyle = '#0f172a';
       let drawing = false;
 
-      const getPos = (e) => {
+      const getCoords = (evt) => {
         const rect = canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const touch = evt.touches ? evt.touches[0] : evt;
         return {
-          x: (clientX - rect.left) * (canvas.width / rect.width),
-          y: (clientY - rect.top) * (canvas.height / rect.height)
+          x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+          y: (touch.clientY - rect.top) * (canvas.height / rect.height)
         };
       };
 
-      const start = (e) => {
+      const onDown = (evt) => {
         drawing = true;
         sigHasDrawn = true;
-        const pos = getPos(e);
+        const pos = getCoords(evt);
         ctx.beginPath();
         ctx.moveTo(pos.x, pos.y);
       };
-      const move = (e) => {
+      const onMove = (evt) => {
         if (!drawing) return;
-        e.preventDefault();
-        const pos = getPos(e);
+        evt.preventDefault();
+        const pos = getCoords(evt);
         ctx.lineTo(pos.x, pos.y);
         ctx.stroke();
       };
-      const end = () => { drawing = false; };
+      const onUp = () => { drawing = false; };
 
-      canvas.addEventListener('mousedown', start);
-      canvas.addEventListener('mousemove', move);
-      window.addEventListener('mouseup', end);
-      canvas.addEventListener('touchstart', start, { passive: false });
-      canvas.addEventListener('touchmove', move, { passive: false });
-      canvas.addEventListener('touchend', end);
+      canvas.addEventListener('mousedown', onDown);
+      canvas.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', onDown, { passive: false });
+      canvas.addEventListener('touchmove', onMove, { passive: false });
+      canvas.addEventListener('touchend', onUp);
     }
 
     function clearSignaturePad() {
@@ -2251,32 +2333,67 @@
       sigHasDrawn = false;
     }
 
-    function openSignatureHandoverModal(permit) {
-      initSignaturePad();
-      clearSignaturePad();
-      document.getElementById('sig-permit-id').value = permit.id;
-      document.getElementById('sig-permit-label').textContent = `${permit.permitNumber} (${permit.type}) - ${permit.location}`;
-      openModal('signature-handover-modal');
-    }
-
-    async function confirmSignedHandoverAcceptance() {
-      const permitId = document.getElementById('sig-permit-id').value;
+    async function respondToHandover(permitId, accept) {
       const p = permits.find(x => x.id === permitId);
-      if (!p || p.status !== 'PENDING_HANDOVER' || p.pendingToId !== currentUser.id) return;
+      if (!p || !currentUser) return;
 
-      if (!sigHasDrawn) {
-        showToast(currentLang === 'ar' ? 'يرجى رسم التوقيع أولاً لقبول التصريح.' : 'Please draw your signature before accepting custody.', 'error');
+      if (accept) {
+        initSignatureCanvas();
+        clearSignaturePad();
+        document.getElementById('sig-permit-id').value = p.id;
+        document.getElementById('sig-permit-label').textContent = `${p.permitNumber} (${p.type}) — ${p.location}`;
+        openModal('signature-handover-modal');
         return;
       }
 
+      const now = Date.now();
+      const prevHolderId = p.holderId;
+      p.status = 'ACTIVE';
+      p.pendingToId = null;
+      p.pendingToName = null;
+      p.updatedAt = now;
+      p.logs = p.logs || [];
+      p.logs.unshift({
+        ts: now,
+        actor: currentUser.fullName,
+        action: 'Rejected custody handover request'
+      });
+
+      const rejNotif = {
+        id: 'ntf_rej_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        toUserId: prevHolderId || 'ADMIN_ALL',
+        toRole: 'USER',
+        title: `Handover Rejected: ${p.permitNumber}`,
+        body: `${currentUser.fullName} rejected the handover of permit ${p.permitNumber}. Custody remains with ${p.holderName}.`,
+        ts: now,
+        read: false
+      };
+      notifications.unshift(rejNotif);
+
+      saveLocalState();
+      refreshAllUI();
+      showToast(`Handover rejected for ${p.permitNumber}`, 'warn');
+      await publishRecordToCloud('permit', p);
+      await publishRecordToCloud('notif', rejNotif);
+    }
+
+    async function confirmSignedHandoverAcceptance() {
+      if (!sigHasDrawn) {
+        showToast(currentLang === 'ar' ? 'يرجى رسم التوقيع أولاً!' : 'Please draw your signature first!', 'error');
+        return;
+      }
+      const permitId = document.getElementById('sig-permit-id').value;
+      const p = permits.find(x => x.id === permitId);
       const canvas = document.getElementById('signature-canvas');
+      if (!p || !canvas || !currentUser) return;
+
       const sigDataUrl = canvas.toDataURL('image/png');
       const now = Date.now();
       const prevHolderId = p.holderId;
 
-      p.status = 'ACTIVE';
       p.holderId = currentUser.id;
       p.holderName = currentUser.fullName;
+      p.status = 'ACTIVE';
       p.pendingToId = null;
       p.pendingToName = null;
       p.lastHandoverSignature = sigDataUrl;
@@ -2285,16 +2402,16 @@
       p.logs.unshift({
         ts: now,
         actor: currentUser.fullName,
-        action: `Accepted custody of permit ${p.permitNumber} with Digital Signature`,
+        action: `Accepted custody of permit ${p.permitNumber} with digital signature`,
         signature: sigDataUrl
       });
 
       const accNotif = {
-        id: 'ntf_ho_acc_' + now + '_' + Math.random().toString(36).slice(2, 6),
-        toUserId: prevHolderId,
+        id: 'ntf_acc_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        toUserId: prevHolderId || 'ADMIN_ALL',
         toRole: 'USER',
-        title: `Handover Accepted (Signed): ${p.permitNumber}`,
-        body: `${currentUser.fullName} signed and accepted custody of work permit ${p.permitNumber} (${p.location}).`,
+        title: `Handover Accepted: ${p.permitNumber}`,
+        body: `${currentUser.fullName} signed and accepted custody of permit ${p.permitNumber} (${p.location}).`,
         ts: now,
         read: false
       };
@@ -2303,279 +2420,46 @@
       saveLocalState();
       closeModal('signature-handover-modal');
       refreshAllUI();
-      showToast(`Signed & accepted custody of ${p.permitNumber}`, 'success');
+      showToast(`Custody of ${p.permitNumber} accepted & signed!`, 'success');
 
+      await publishRecordToCloud('permit', p);
       await publishRecordToCloud('notif', accNotif);
-      await publishRecordToCloud('permit', p);
     }
 
-    function compressImageFile(file, maxWidth = 640, quality = 0.55) {
-      return new Promise((resolve, reject) => {
-        if (!file) return reject(new Error('No file'));
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const w = Math.round(img.width * scale);
-            const h = Math.round(img.height * scale);
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = () => resolve(ev.target.result);
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function previewClosurePhoto(inputEl, previewImgId) {
-      const imgEl = document.getElementById(previewImgId);
-      if (!imgEl) return;
-      const file = inputEl.files && inputEl.files[0];
-      if (!file) {
-        imgEl.classList.add('hidden');
-        imgEl.src = '';
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        imgEl.src = e.target.result;
-        imgEl.classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function openClosureRequestModal(permitId) {
-      const p = permits.find(x => x.id === permitId);
-      if (!p || p.status === 'CLOSED') return;
-      document.getElementById('closure-permit-id').value = p.id;
-      document.getElementById('closure-permit-label').textContent = `${p.permitNumber} (${p.type}) - ${p.location}`;
-      document.getElementById('closure-doc-photo').value = '';
-      document.getElementById('closure-notes').value = '';
-      document.getElementById('closure-doc-preview').classList.add('hidden');
-      openModal('closure-request-modal');
-    }
-
-    async function handleSubmitClosureRequest(e) {
-      e.preventDefault();
-      const permitId = document.getElementById('closure-permit-id').value;
-      const docFile = document.getElementById('closure-doc-photo').files[0];
-      const notes = document.getElementById('closure-notes').value.trim();
-
-      const p = permits.find(x => x.id === permitId);
-      if (!p || !docFile) {
-        showToast('Closure documentation photo (Closure Documentation in KEBL PTW Office Records / توثيق الاغلاق بسجلات KEBL PTW Office) is required.', 'error');
-        return;
-      }
-
-      const submitBtn = document.getElementById('btn-submit-closure');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Uploading Photo...';
-
-      try {
-        const docPhotoData = await compressImageFile(docFile);
-        const now = Date.now();
-
-        p.status = 'PENDING_CLOSURE';
-        p.pendingToId = null;
-        p.pendingToName = null;
-        p.closureFirstPhoto = docPhotoData;
-        p.closureLastPhoto = null;
-        p.closureNotes = notes;
-        p.closureRequestedBy = currentUser.fullName;
-        p.closureRequestedById = currentUser.id;
-        p.closureRequestedAt = now;
-        p.updatedAt = now;
-        p.logs = p.logs || [];
-        p.logs.unshift({
-          ts: now,
-          actor: currentUser.fullName,
-          action: `Submitted closure request with KEBL PTW Office registry photo awaiting System Administrator approval${notes ? ' | Notes: ' + notes : ''}`
-        });
-
-        const adminNotif = {
-          id: 'ntf_cls_req_' + now + '_' + Math.random().toString(36).slice(2, 6),
-          toUserId: 'ADMIN_ALL',
-          toRole: 'ADMIN',
-          title: `Closure Approval Required: ${p.permitNumber}`,
-          body: `${currentUser.fullName} attached KEBL PTW Office closure documentation photo and requested closure approval for permit ${p.permitNumber} (${p.type}) at ${p.location}.`,
-          ts: now,
-          read: false
-        };
-        notifications.unshift(adminNotif);
-
-        saveLocalState();
-        closeModal('closure-request-modal');
-        refreshAllUI();
-        showToast(`Closure request sent to System Administrator for ${p.permitNumber}`, 'success');
-
-        await publishRecordToCloud('permit', p);
-        await publishRecordToCloud('notif', adminNotif);
-      } catch (err) {
-        showToast('Failed to process photo. Please try again.', 'error');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Send Closure For Approval';
-      }
-    }
-
-    function openClosureReviewModal(permitId) {
+    function renewPermit(permitId) {
       const p = permits.find(x => x.id === permitId);
       if (!p) return;
-      const sysAdmin = isSystemAdmin(currentUser);
-      const box = document.getElementById('closure-review-body');
-      const closurePhoto = p.closureFirstPhoto || p.closureLastPhoto;
+      const pad = n => String(n).padStart(2, '0');
+      const today = new Date();
+      const nextWeek = new Date(Date.now() + 7 * 24 * 3600 * 1000);
+      const toStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-      box.innerHTML = `
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="flex justify-between"><span class="text-slate-500">Permit Number:</span><span class="font-extrabold text-slate-900">${escapeHtml(p.permitNumber)} (${escapeHtml(p.type)})</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Location:</span><span class="font-bold">${escapeHtml(p.location)}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Submitted By:</span><span class="font-bold">${escapeHtml(p.closureRequestedBy || p.holderName)}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Submitted At:</span><span class="font-bold">${formatDateTime(p.closureRequestedAt || p.updatedAt)}</span></div>
-          ${p.closureNotes ? `<div class="pt-1 text-slate-700"><strong>Notes:</strong> ${escapeHtml(p.closureNotes)}</div>` : ''}
-        </div>
-
-        <div class="space-y-1.5">
-          <p class="font-extrabold text-slate-800 text-sm">Closure Documentation in KEBL PTW Office Records / توثيق الاغلاق بسجلات KEBL PTW Office</p>
-          ${closurePhoto
-            ? `<a href="${closurePhoto}" target="_blank"><img src="${closurePhoto}" class="w-full max-h-80 object-contain bg-slate-100 rounded-2xl border border-slate-300" alt="Closure Documentation in KEBL PTW Office Records" /></a>`
-            : '<div class="p-8 text-center bg-slate-100 rounded-2xl text-slate-400">No closure photo attached</div>'}
-        </div>
-
-        ${p.paperPermitPhoto ? `
-          <div class="space-y-1.5 pt-2 border-t border-slate-200">
-            <p class="font-extrabold text-slate-800 text-sm">Signed Paper Permit Copy (Issued Attachment)</p>
-            <a href="${p.paperPermitPhoto}" target="_blank"><img src="${p.paperPermitPhoto}" class="w-full max-h-72 object-contain bg-slate-100 rounded-2xl border border-slate-300" alt="Signed Paper Permit" /></a>
-          </div>
-        ` : ''}
-
-        ${sysAdmin && p.status === 'PENDING_CLOSURE' ? `
-          <div class="pt-3 border-t border-slate-200 flex flex-wrap justify-end gap-2">
-            <button type="button" onclick="approveOrRejectClosure('${p.id}', false)" class="px-4 py-2.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 font-extrabold">
-              ✖ Reject Closure
-            </button>
-            <button type="button" onclick="approveOrRejectClosure('${p.id}', true)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow">
-              ✅ Approve &amp; Close Permit
-            </button>
-          </div>
-        ` : ''}
-      `;
-      openModal('closure-review-modal');
-    }
-
-    async function approveOrRejectClosure(permitId, approve) {
-      if (!isSystemAdmin(currentUser)) {
-        showToast('Only System Administrator can approve or reject permit closure.', 'error');
-        return;
-      }
-      const p = permits.find(x => x.id === permitId);
-      if (!p) return;
-      const now = Date.now();
-      const targetUserId = p.closureRequestedById || p.holderId;
-
-      if (approve) {
-        p.status = 'CLOSED';
-        p.closedAt = now;
-        p.closedBy = currentUser.fullName;
-        p.updatedAt = now;
-        p.logs = p.logs || [];
-        p.logs.unshift({
-          ts: now,
-          actor: currentUser.fullName,
-          action: 'System Administrator reviewed KEBL PTW Office closure documentation photo and APPROVED permanent permit closure'
-        });
-
-        const userNotif = {
-          id: 'ntf_cls_ok_' + now + '_' + Math.random().toString(36).slice(2, 6),
-          toUserId: targetUserId,
-          toRole: 'USER',
-          title: `Permit Closure Approved: ${p.permitNumber}`,
-          body: `System Administrator approved your KEBL PTW Office closure documentation photo and permanently closed permit ${p.permitNumber} (${p.location}).`,
-          ts: now,
-          read: false
-        };
-        notifications.unshift(userNotif);
-        publishRecordToCloud('notif', userNotif);
-        showToast(`Permit ${p.permitNumber} approved and closed`, 'success');
-      } else {
-        p.status = 'ACTIVE';
-        p.updatedAt = now;
-        p.logs = p.logs || [];
-        p.logs.unshift({
-          ts: now,
-          actor: currentUser.fullName,
-          action: 'System Administrator REJECTED closure request; permit returned to Active status'
-        });
-
-        const userNotif = {
-          id: 'ntf_cls_rej_' + now + '_' + Math.random().toString(36).slice(2, 6),
-          toUserId: targetUserId,
-          toRole: 'USER',
-          title: `Permit Closure Rejected: ${p.permitNumber}`,
-          body: `System Administrator rejected closure for permit ${p.permitNumber}. Please verify site conditions and re-attach a clear KEBL PTW Office closure photo.`,
-          ts: now,
-          read: false
-        };
-        notifications.unshift(userNotif);
-        publishRecordToCloud('notif', userNotif);
-        showToast(`Closure rejected for ${p.permitNumber}`, 'warn');
-      }
-
-      saveLocalState();
-      closeModal('closure-review-modal');
-      if (activeTab === 'admin') renderAdminPanel();
-      else refreshAllUI();
-      await publishRecordToCloud('permit', p);
-    }
-
-    async function renewPermit(permitId) {
-      const p = permits.find(x => x.id === permitId);
-      if (!p || p.status === 'CLOSED') return;
-      if (!isSystemAdmin(currentUser) && p.holderId !== currentUser.id) {
-        showToast('Only the current holder or System Administrator can renew this permit.', 'error');
-        return;
-      }
-      const now = Date.now();
-      if ((p.validUntil || 0) >= now) {
-        showToast(currentLang === 'ar' ? 'لا يمكن تجديد التصريح إلا بعد انتهاء تاريخه.' : 'Permit can only be renewed after its end date has expired.', 'warn');
-        return;
-      }
       document.getElementById('renew-old-permit-id').value = p.id;
-      document.getElementById('renew-old-permit-label').textContent = `${p.permitNumber} (${p.type}) - ${p.location} [Expired: ${formatDateOnly(p.endDate || p.validUntil)}]`;
-      document.getElementById('renew-new-permit-number').value = '';
-      document.getElementById('renew-new-start-date').value = formatDateOnly(now);
-      document.getElementById('renew-new-end-date').value = formatDateOnly(now + 24 * 3600 * 1000);
+      document.getElementById('renew-old-permit-label').textContent = `${p.permitNumber} (${p.type}) — ${p.location}`;
+      document.getElementById('renew-new-permit-number').value = `${p.permitNumber}-R1`;
+      document.getElementById('renew-new-start-date').value = toStr(today);
+      document.getElementById('renew-new-end-date').value = toStr(nextWeek);
       openModal('renew-permit-modal');
     }
 
     async function handleConfirmRenewPermit(e) {
       e.preventDefault();
       if (!currentUser) return;
-      const oldPermitId = document.getElementById('renew-old-permit-id').value;
+      const oldId = document.getElementById('renew-old-permit-id').value;
+      const oldP = permits.find(x => x.id === oldId);
+      if (!oldP) return;
+
       const newPermitNumber = document.getElementById('renew-new-permit-number').value.trim();
       const startDateStr = document.getElementById('renew-new-start-date').value;
       const endDateStr = document.getElementById('renew-new-end-date').value;
-
-      const oldP = permits.find(x => x.id === oldPermitId);
-      if (!oldP || !newPermitNumber || !startDateStr || !endDateStr) return;
+      if (!newPermitNumber || !startDateStr || !endDateStr) return;
 
       if (endDateStr < startDateStr) {
-        showToast(currentLang === 'ar' ? 'تاريخ انتهاء العمل يجب أن يكون بعد أو يساوي تاريخ البدء.' : 'Work end date cannot be earlier than start date.', 'error');
+        showToast('New end date cannot be earlier than start date.', 'error');
         return;
       }
 
       const validUntilMs = parseEndDateEndOfDayMs(endDateStr);
-      if (isNaN(validUntilMs)) {
-        showToast('Invalid work end date.', 'error');
-        return;
-      }
-
       const now = Date.now();
       const renewedPermit = {
         id: 'ptw_' + now + '_' + Math.random().toString(36).slice(2, 6),
@@ -2583,6 +2467,7 @@
         type: oldP.type,
         location: oldP.location,
         description: oldP.description,
+        supportingCertificates: oldP.supportingCertificates || [],
         status: 'ACTIVE',
         issuedById: currentUser.id,
         issuedByName: currentUser.fullName,
@@ -2592,7 +2477,6 @@
         pendingToName: null,
         renewedFromPermitId: oldP.id,
         renewedFromPermitNumber: oldP.permitNumber,
-        renewedAt: now,
         renewedBy: currentUser.fullName,
         createdAt: now,
         startDate: startDateStr,
@@ -2602,10 +2486,13 @@
         logs: [{
           ts: now,
           actor: currentUser.fullName,
-          action: `Renewed permit as NEW permit ${newPermitNumber} from expired permit ${oldP.permitNumber} (${startDateStr} to ${endDateStr})`
+          action: `Issued renewed permit ${newPermitNumber} from expired permit ${oldP.permitNumber} (${startDateStr} to ${endDateStr})`
         }]
       };
 
+      oldP.status = 'CLOSED';
+      oldP.closedAt = now;
+      oldP.closedBy = currentUser.fullName;
       oldP.renewedToPermitId = renewedPermit.id;
       oldP.renewedToPermitNumber = newPermitNumber;
       oldP.updatedAt = now;
@@ -2639,6 +2526,173 @@
       await publishRecordToCloud('permit', renewedPermit);
       await publishRecordToCloud('notif', renewNotif);
       await checkExpiringPermitsNotifications();
+    }
+
+    function previewClosurePhoto(input, imgId) {
+      const img = document.getElementById(imgId);
+      if (!img || !input.files || !input.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        img.src = ev.target.result;
+        img.classList.remove('hidden');
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+
+    function compressImageDataUrl(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(ev.target.result);
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openClosureRequestModal(permitId) {
+      const p = permits.find(x => x.id === permitId);
+      if (!p) return;
+      document.getElementById('closure-permit-id').value = p.id;
+      document.getElementById('closure-permit-label').textContent = `${p.permitNumber} (${p.type}) — ${p.location}`;
+      document.getElementById('closure-doc-photo').value = '';
+      document.getElementById('closure-notes').value = '';
+      const prev = document.getElementById('closure-doc-preview');
+      if (prev) {
+        prev.src = '';
+        prev.classList.add('hidden');
+      }
+      openModal('closure-request-modal');
+    }
+
+    async function handleSubmitClosureRequest(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const permitId = document.getElementById('closure-permit-id').value;
+      const notes = document.getElementById('closure-notes').value.trim();
+      const fileInput = document.getElementById('closure-doc-photo');
+      const p = permits.find(x => x.id === permitId);
+      if (!p || !fileInput.files || !fileInput.files[0]) return;
+
+      const compressedPhoto = await compressImageDataUrl(fileInput.files[0]);
+      const now = Date.now();
+      const directAdminClose = isSystemAdmin(currentUser);
+
+      p.closureFirstPhoto = compressedPhoto;
+      p.closureNotes = notes;
+      p.status = directAdminClose ? 'CLOSED' : 'PENDING_CLOSURE';
+      if (directAdminClose) {
+        p.closedAt = now;
+        p.closedBy = currentUser.fullName;
+      }
+      p.updatedAt = now;
+      p.logs = p.logs || [];
+      p.logs.unshift({
+        ts: now,
+        actor: currentUser.fullName,
+        action: directAdminClose
+          ? `Closed permit with KEBL PTW Office documentation${notes ? ` — Notes: ${notes}` : ''}`
+          : `Submitted permit closure request with KEBL PTW Office documentation${notes ? ` — Notes: ${notes}` : ''}`
+      });
+
+      const closeNotif = {
+        id: 'ntf_cls_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        toUserId: 'ADMIN_ALL',
+        toRole: 'ADMIN',
+        title: directAdminClose ? `Permit Closed: ${p.permitNumber}` : `Closure Approval Required: ${p.permitNumber}`,
+        body: `${currentUser.fullName} ${directAdminClose ? 'closed' : 'submitted closure for'} permit ${p.permitNumber} (${p.location}).`,
+        ts: now,
+        read: false
+      };
+      notifications.unshift(closeNotif);
+
+      saveLocalState();
+      closeModal('closure-request-modal');
+      refreshAllUI();
+      showToast(directAdminClose ? `Permit ${p.permitNumber} permanently closed!` : `Closure request submitted for Admin approval!`, 'success');
+
+      await publishRecordToCloud('permit', p);
+      await publishRecordToCloud('notif', closeNotif);
+    }
+
+    function openClosureReviewModal(permitId) {
+      const p = permits.find(x => x.id === permitId);
+      if (!p) return;
+      const body = document.getElementById('closure-review-body');
+      const photo = p.closureFirstPhoto || p.closureLastPhoto;
+      const sysAdmin = isSystemAdmin(currentUser);
+
+      body.innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-100 font-bold text-slate-900">
+          Permit: ${escapeHtml(p.permitNumber)} (${escapeHtml(p.type)}) — ${escapeHtml(p.location)}
+        </div>
+        ${p.closureNotes ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 font-semibold">Notes: ${escapeHtml(p.closureNotes)}</div>` : ''}
+        ${photo
+          ? `<div class="space-y-1.5">
+              <div class="font-extrabold text-slate-700">KEBL PTW Office Records Documentation:</div>
+              <img src="${photo}" alt="Closure Record" class="w-full max-h-80 object-contain rounded-2xl border border-slate-300 bg-slate-50" />
+            </div>`
+          : '<p class="text-slate-400">No closure documentation image attached.</p>'}
+        ${(p.status === 'PENDING_CLOSURE' && sysAdmin) ? `
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="button" onclick="decidePermitClosure('${p.id}', false)" class="px-4 py-2.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 font-extrabold">✖ Reject Closure</button>
+            <button type="button" onclick="decidePermitClosure('${p.id}', true)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow">✅ Approve &amp; Close Permit</button>
+          </div>
+        ` : ''}
+      `;
+      openModal('closure-review-modal');
+    }
+
+    async function decidePermitClosure(permitId, approve) {
+      if (!isSystemAdmin(currentUser)) return;
+      const p = permits.find(x => x.id === permitId);
+      if (!p) return;
+
+      const now = Date.now();
+      if (approve) {
+        p.status = 'CLOSED';
+        p.closedAt = now;
+        p.closedBy = currentUser.fullName;
+      } else {
+        p.status = 'ACTIVE';
+      }
+      p.updatedAt = now;
+      p.logs = p.logs || [];
+      p.logs.unshift({
+        ts: now,
+        actor: currentUser.fullName,
+        action: approve ? 'Approved closure documentation & permanently closed permit' : 'Rejected closure request (returned to Active)'
+      });
+
+      const decNotif = {
+        id: 'ntf_cdec_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        toUserId: p.holderId || 'ADMIN_ALL',
+        toRole: 'USER',
+        title: approve ? `Permit Closure Approved: ${p.permitNumber}` : `Permit Closure Rejected: ${p.permitNumber}`,
+        body: `System Administrator ${approve ? 'approved and closed' : 'rejected closure of'} permit ${p.permitNumber}.`,
+        ts: now,
+        read: false
+      };
+      notifications.unshift(decNotif);
+
+      saveLocalState();
+      closeModal('closure-review-modal');
+      if (activeTab === 'admin') renderAdminPanel();
+      else refreshAllUI();
+      showToast(approve ? `Permit ${p.permitNumber} closed!` : `Closure rejected for ${p.permitNumber}`, approve ? 'success' : 'warn');
+
+      await publishRecordToCloud('permit', p);
+      await publishRecordToCloud('notif', decNotif);
     }
 
     function openEditPermitModal(permitId) {
@@ -2863,6 +2917,12 @@
             <tr><th>Work Location</th><td>${escapeHtml(p.location)}</td><th>Current Status</th><td><strong>${escapeHtml(statusLabel)}</strong></td></tr>
             <tr><th>Issued By</th><td>${escapeHtml(p.issuedByName || '-')}</td><th>Current Holder</th><td>${escapeHtml(p.holderName || '-')}</td></tr>
             <tr><th>Work Start Date</th><td>${formatDateOnly(p.startDate || p.createdAt)}</td><th>Work End Date</th><td>${formatDateOnly(p.endDate || p.validUntil)}</td></tr>
+            ${Array.isArray(p.supportingCertificates) && p.supportingCertificates.length ? `
+              <tr>
+                <th>Supporting Certificates</th>
+                <td colspan="3">${p.supportingCertificates.map(c => `${escapeHtml(c.type)} (No: <strong>${escapeHtml(c.number)}</strong>)`).join(' &nbsp;|&nbsp; ')}</td>
+              </tr>
+            ` : ''}
             <tr><th>Work Description</th><td colspan="3">${escapeHtml(p.description)}</td></tr>
           </table>
 
@@ -3750,6 +3810,19 @@
               <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-100 leading-relaxed">
                 ${escapeHtml(p.description)}
               </p>
+
+              ${Array.isArray(p.supportingCertificates) && p.supportingCertificates.length ? `
+                <div class="p-2.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-1">
+                  <div class="text-[10px] font-extrabold uppercase text-indigo-800">📑 Supporting Certificates</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${p.supportingCertificates.map(c => `
+                      <span class="px-2 py-0.5 rounded-lg bg-white border border-indigo-200 text-[10px] font-bold text-slate-800">
+                        ${escapeHtml(c.type)}: <strong class="text-indigo-700">${escapeHtml(c.number)}</strong>
+                      </span>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
 
               <div class="space-y-1 text-xs pt-1">
                 <div class="flex justify-between">
