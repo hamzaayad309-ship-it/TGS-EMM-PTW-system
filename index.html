@@ -207,28 +207,38 @@
     <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       <!-- PERMITS DASHBOARD VIEW -->
       <section id="permits-section" class="space-y-6">
-        <!-- KPI CARDS -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-          <div class="glass-card rounded-2xl p-4">
+        <!-- KPI CARDS (CLICKABLE FILTERS) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+          <button type="button" id="kpi-card-ACTIVE" onclick="selectKpiQuickFilter('ACTIVE')"
+            class="glass-card rounded-2xl p-4 text-left transition hover:shadow-md cursor-pointer focus:outline-none">
             <div id="kpi-active-label" class="text-xs font-bold text-slate-500">Active Permits</div>
             <div id="kpi-active-val" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
+          </button>
+          <button type="button" id="kpi-card-EXPIRING_2D" onclick="selectKpiQuickFilter('EXPIRING_2D')"
+            class="glass-card rounded-2xl p-4 text-left transition hover:shadow-md cursor-pointer focus:outline-none">
+            <div id="kpi-expiring-label" class="text-xs font-bold text-slate-500">Expiring Within 2 Days</div>
+            <div id="kpi-expiring-val" class="text-2xl font-extrabold text-orange-600 mt-1">0</div>
+          </button>
+          <button type="button" id="kpi-card-PENDING" onclick="selectKpiQuickFilter('PENDING')"
+            class="glass-card rounded-2xl p-4 text-left transition hover:shadow-md cursor-pointer focus:outline-none">
             <div id="kpi-pending-label" class="text-xs font-bold text-slate-500">Pending Handovers</div>
             <div id="kpi-pending-val" class="text-2xl font-extrabold text-amber-500 mt-1">0</div>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
+          </button>
+          <button type="button" id="kpi-card-EXPIRED" onclick="selectKpiQuickFilter('EXPIRED')"
+            class="glass-card rounded-2xl p-4 text-left transition hover:shadow-md cursor-pointer focus:outline-none">
             <div id="kpi-expired-label" class="text-xs font-bold text-slate-500">Expired Permits</div>
             <div id="kpi-expired-val" class="text-2xl font-extrabold text-red-600 mt-1">0</div>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
+          </button>
+          <button type="button" id="kpi-card-CLOSED" onclick="selectKpiQuickFilter('CLOSED')"
+            class="glass-card rounded-2xl p-4 text-left transition hover:shadow-md cursor-pointer focus:outline-none">
             <div id="kpi-closed-label" class="text-xs font-bold text-slate-500">Closed Permits</div>
             <div id="kpi-closed-val" class="text-2xl font-extrabold text-slate-700 mt-1">0</div>
-          </div>
-          <div class="glass-card rounded-2xl p-4 col-span-2 sm:col-span-1">
+          </button>
+          <button type="button" id="kpi-card-ALL" onclick="selectKpiQuickFilter('ALL')"
+            class="glass-card rounded-2xl p-4 text-left transition hover:shadow-md cursor-pointer focus:outline-none">
             <div id="kpi-total-label" class="text-xs font-bold text-slate-500">Total Visible</div>
             <div id="kpi-total-val" class="text-2xl font-extrabold text-blue-600 mt-1">0</div>
-          </div>
+          </button>
         </div>
 
         <!-- FILTER BAR -->
@@ -247,14 +257,6 @@
               <option value="COLD">COLD</option>
               <option value="BREAKING">BREAKING</option>
               <option value="SPARK">SPARK</option>
-            </select>
-            <select id="filter-status" onchange="refreshAllUI()"
-              class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white outline-none">
-              <option value="ALL" id="opt-all-statuses">All Statuses</option>
-              <option value="ACTIVE" id="opt-status-active">Active</option>
-              <option value="PENDING_HANDOVER" id="opt-status-pending">Pending Handover</option>
-              <option value="PENDING_CLOSURE" id="opt-status-pending-close">Pending Closure Approval</option>
-              <option value="CLOSED" id="opt-status-closed">Closed</option>
             </select>
           </div>
         </div>
@@ -942,6 +944,7 @@
     let currentLang = localStorage.getItem(LANG_KEY) || 'en';
     let currentUser = null;
     let activeTab = 'my';
+    let activeKpiQuickFilter = 'ALL';
     let currentPermitsPage = 1;
     let isSyncingNow = false;
     let eventSourceConn = null;
@@ -1018,6 +1021,7 @@
         adminControl: 'System Admin',
         newPermit: 'New Permit',
         activePermits: 'Active Permits',
+        expiringWithin2Days: 'Expiring Within 2 Days',
         pendingHandovers: 'Pending Handovers',
         expiredPermits: 'Expired Permits',
         closedPermits: 'Closed Permits',
@@ -1027,6 +1031,8 @@
         allTypes: 'All Types',
         allStatuses: 'All Statuses',
         statusActive: 'Active',
+        statusExpiring: 'Expiring Within 2 Days',
+        statusExpired: 'Expired',
         statusPending: 'Pending Handover',
         statusPendingClose: 'Pending Closure Approval',
         statusClosed: 'Closed',
@@ -1092,6 +1098,7 @@
         adminControl: 'إدارة النظام',
         newPermit: 'تصريح جديد',
         activePermits: 'التصاريح النشطة',
+        expiringWithin2Days: 'Expiring Within 2 Days',
         pendingHandovers: 'بانتظار الاستلام / الإغلاق',
         expiredPermits: 'التصاريح المنتهية',
         closedPermits: 'التصاريح المغلقة',
@@ -1101,6 +1108,8 @@
         allTypes: 'جميع الأنواع',
         allStatuses: 'جميع الحالات',
         statusActive: 'نشط',
+        statusExpiring: 'Expiring Within 2 Days',
+        statusExpired: 'منتهي',
         statusPending: 'بانتظار التسليم',
         statusPendingClose: 'بانتظار موافقة الإغلاق',
         statusClosed: 'مغلق',
@@ -1179,6 +1188,7 @@
       setTxt('tab-admin-label', t.adminControl);
       setTxt('btn-new-permit-text', t.newPermit);
       setTxt('kpi-active-label', t.activePermits);
+      setTxt('kpi-expiring-label', t.expiringWithin2Days);
       setTxt('kpi-pending-label', t.pendingHandovers);
       setTxt('kpi-expired-label', t.expiredPermits);
       setTxt('kpi-closed-label', t.closedPermits);
@@ -1187,6 +1197,8 @@
       setTxt('opt-all-types', t.allTypes);
       setTxt('opt-all-statuses', t.allStatuses);
       setTxt('opt-status-active', t.statusActive);
+      setTxt('opt-status-expiring', t.statusExpiring);
+      setTxt('opt-status-expired', t.statusExpired);
       setTxt('opt-status-pending', t.statusPending);
       setTxt('opt-status-pending-close', t.statusPendingClose);
       setTxt('opt-status-closed', t.statusClosed);
@@ -1831,6 +1843,9 @@
         tab = allowAllPermits ? 'all' : 'my';
       }
       activeTab = tab;
+      activeKpiQuickFilter = 'ALL';
+      const statusSel = document.getElementById('filter-status');
+      if (statusSel) statusSel.value = 'ALL';
       ['all', 'my', 'incoming', 'registry', 'admin'].forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
         if (!btn) return;
@@ -3004,6 +3019,39 @@
       return (p.validUntil || 0) > 0 && (p.validUntil - nowMs) < 0;
     }
 
+    function isPermitExpiringWithin2Days(p, nowMs = Date.now()) {
+      if (!p || p.status === 'CLOSED') return false;
+      const endMs = p.validUntil || parseEndDateEndOfDayMs(p.endDate);
+      if (!endMs || isNaN(endMs)) return false;
+      const rem = endMs - nowMs;
+      return rem > 0 && rem <= TWO_DAYS_MS;
+    }
+
+    function selectKpiQuickFilter(filterKey) {
+      activeKpiQuickFilter = (activeKpiQuickFilter === filterKey && filterKey !== 'ALL') ? 'ALL' : filterKey;
+      currentPermitsPage = 1;
+      refreshAllUI();
+      const grid = document.getElementById('permits-grid');
+      if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function updateKpiCardsHighlight() {
+      const ringMap = {
+        ACTIVE: 'ring-2 ring-emerald-500 bg-emerald-50/40',
+        EXPIRING_2D: 'ring-2 ring-orange-500 bg-orange-50/50',
+        PENDING: 'ring-2 ring-amber-500 bg-amber-50/40',
+        EXPIRED: 'ring-2 ring-red-500 bg-red-50/40',
+        CLOSED: 'ring-2 ring-slate-600 bg-slate-100/60',
+        ALL: 'ring-2 ring-blue-500 bg-blue-50/30'
+      };
+      Object.keys(ringMap).forEach(key => {
+        const el = document.getElementById(`kpi-card-${key}`);
+        if (!el) return;
+        const base = 'glass-card rounded-2xl p-4 text-left transition hover:shadow-md cursor-pointer focus:outline-none';
+        el.className = activeKpiQuickFilter === key ? `${base} ${ringMap[key]}` : base;
+      });
+    }
+
     function generateCoordinatorDetailedReport(format = 'pdf') {
       if (!isCoordinatorOrAdmin(currentUser)) {
         showToast('Permission Denied: Only TGS EMM PTW Coordinator or System Administrator can generate this report.', 'error');
@@ -3471,24 +3519,29 @@
         : baseList.filter(p => (p.location || '').trim().toLowerCase() === fLocation);
 
       document.getElementById('kpi-active-val').textContent = kpiScopeList.filter(p => p.status === 'ACTIVE' && !isPermitExpiredUnclosed(p, kpiNow)).length;
+      document.getElementById('kpi-expiring-val').textContent = kpiScopeList.filter(p => isPermitExpiringWithin2Days(p, kpiNow)).length;
       document.getElementById('kpi-pending-val').textContent = kpiScopeList.filter(p => p.status === 'PENDING_HANDOVER' || p.status === 'PENDING_CLOSURE').length;
       document.getElementById('kpi-expired-val').textContent = kpiScopeList.filter(p => isPermitExpiredUnclosed(p, kpiNow)).length;
       document.getElementById('kpi-closed-val').textContent = kpiScopeList.filter(p => p.status === 'CLOSED').length;
       document.getElementById('kpi-total-val').textContent = kpiScopeList.length;
+      updateKpiCardsHighlight();
 
       const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
       const fType = document.getElementById('filter-type')?.value || 'ALL';
-      const fStatus = document.getElementById('filter-status')?.value || 'ALL';
 
       const filtered = baseList.filter(p => {
         if (fLocation !== 'ALL' && (p.location || '').trim().toLowerCase() !== fLocation) return false;
         if (fType !== 'ALL' && p.type !== fType) return false;
-        if (fStatus !== 'ALL') {
-          if (fStatus === 'ACTIVE') {
-            if (p.status !== 'ACTIVE' || isPermitExpiredUnclosed(p, kpiNow)) return false;
-          } else if (p.status !== fStatus) {
-            return false;
-          }
+        if (activeKpiQuickFilter === 'ACTIVE') {
+          if (p.status !== 'ACTIVE' || isPermitExpiredUnclosed(p, kpiNow)) return false;
+        } else if (activeKpiQuickFilter === 'EXPIRING_2D') {
+          if (!isPermitExpiringWithin2Days(p, kpiNow)) return false;
+        } else if (activeKpiQuickFilter === 'PENDING') {
+          if (p.status !== 'PENDING_HANDOVER' && p.status !== 'PENDING_CLOSURE') return false;
+        } else if (activeKpiQuickFilter === 'EXPIRED') {
+          if (!isPermitExpiredUnclosed(p, kpiNow)) return false;
+        } else if (activeKpiQuickFilter === 'CLOSED') {
+          if (p.status !== 'CLOSED') return false;
         }
         if (q) {
           const hay = `${p.permitNumber} ${p.location} ${p.holderName} ${p.description}`.toLowerCase();
