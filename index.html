@@ -4103,26 +4103,71 @@
 
     async function checkExpiringPermitsNotifications() {
       const now = Date.now();
+      const todayKey = formatDateOnly(now);
       let added = false;
+
       for (const p of permits) {
         if (!p || p.status === 'CLOSED') continue;
-        const rem = (p.validUntil || 0) - now;
-        if (rem > 0 && rem <= TWO_DAYS_MS && !p._expiringNotified) {
+        const endMs = p.validUntil || parseEndDateEndOfDayMs(p.endDate);
+        if (!endMs || isNaN(endMs)) continue;
+
+        const rem = endMs - now;
+        // Trigger alert if permit is within 48 hours (2 days) of expiring
+        if (rem > 0 && rem <= TWO_DAYS_MS && p._expiringNotifiedDate !== todayKey) {
+          p._expiringNotifiedDate = todayKey;
           p._expiringNotified = true;
-          const n = {
-            id: `ntf_exp_${p.id}_${now}`,
-            toUserId: p.holderId || 'ADMIN_ALL',
-            toRole: 'USER',
-            title: `Permit Expiring Soon: ${p.permitNumber}`,
-            body: `Permit ${p.permitNumber} at ${p.location} expires within 48 hours (${formatDateOnly(p.endDate || p.validUntil)}).`,
-            ts: now,
-            read: false
-          };
-          notifications.unshift(n);
-          added = true;
+          p.updatedAt = now;
+
+          const hoursLeft = Math.max(1, Math.ceil(rem / (3600 * 1000)));
+          const endDateStr = formatDateOnly(p.endDate || endMs);
+          const holderName = p.holderName || 'Current Holder';
+
+          // 1. Notification for the Current Holder
+          const holderNotifId = `ntf_exp_holder_${p.id}_${todayKey}`;
+          if (!notifications.some(x => x.id === holderNotifId)) {
+            const nHolder = {
+              id: holderNotifId,
+              toUserId: p.holderId || 'ADMIN_ALL',
+              toRole: 'USER',
+              title: `⏰ Expiring Within 48h / ينتهي خلال يومين: ${p.permitNumber}`,
+              body: `Permit ${p.permitNumber} (${p.type}) at ${p.location} expires in ~${hoursLeft}h (End Date: ${endDateStr}). Please renew or close it.`,
+              ts: now,
+              read: false
+            };
+            notifications.unshift(nHolder);
+            publishRecordToCloud('notif', nHolder);
+            added = true;
+          }
+
+          // 2. Notification for System Admin & PTW Coordinators
+          const adminNotifId = `ntf_exp_admin_${p.id}_${todayKey}`;
+          if (!notifications.some(x => x.id === adminNotifId)) {
+            const nAdmin = {
+              id: adminNotifId,
+              toUserId: 'ADMIN_ALL',
+              toRole: 'ADMIN',
+              title: `⏰ Permit Expiring Soon (${p.permitNumber})`,
+              body: `Permit ${p.permitNumber} (${p.type}) at ${p.location} held by ${holderName} expires on ${endDateStr} (~${hoursLeft}h left).`,
+              ts: now,
+              read: false
+            };
+            notifications.unshift(nAdmin);
+            publishRecordToCloud('notif', nAdmin);
+            added = true;
+          }
+
+          publishRecordToCloud('permit', p);
+
+          if (currentUser && (p.holderId === currentUser.id || isSystemAdmin(currentUser) || isCoordinatorOrAdmin(currentUser))) {
+            showToast(`⏰ تنبيه: التصريح ${p.permitNumber} (${p.location}) سينتهي خلال أقل من يومين (${endDateStr})!`, 'warn');
+          }
         }
       }
-      if (added) saveLocalState();
+
+      if (added) {
+        saveLocalState();
+        if (currentUser) refreshAllUI();
+      }
     }
 
     async function initApp() {
