@@ -1083,6 +1083,11 @@
       return user.id === 'usr_admin_master' || (user.username && user.username.toLowerCase() === 'admin');
     }
 
+    function isAnyAdminAccount(user = currentUser) {
+      if (!user) return false;
+      return isSystemAdmin(user) || user.role === 'ADMIN' || isCoordinatorOrAdmin(user);
+    }
+
     function canEditPermits(user = currentUser) {
       if (!user) return false;
       if (isSystemAdmin(user)) return true;
@@ -3610,6 +3615,7 @@
       if (!currentUser) return;
       const t = I18N[currentLang] || I18N.en;
       const sysAdmin = isSystemAdmin(currentUser);
+      const anyAdmin = isAnyAdminAccount(currentUser);
 
       const incomingList = permits.filter(p =>
         p.status === 'PENDING_HANDOVER' && p.pendingToId === currentUser.id
@@ -3621,7 +3627,7 @@
       }
 
       const myNotifs = notifications.filter(n =>
-        n.toUserId === currentUser.id || (sysAdmin && n.toUserId === 'ADMIN_ALL')
+        n.toUserId === currentUser.id || (anyAdmin && n.toUserId === 'ADMIN_ALL')
       );
       const unreadCount = myNotifs.filter(n => !n.read).length;
       const nBadge = document.getElementById('notif-badge');
@@ -3892,9 +3898,9 @@
 
     function openNotificationsModal() {
       if (!currentUser) return;
-      const sysAdmin = isSystemAdmin(currentUser);
+      const anyAdmin = isAnyAdminAccount(currentUser);
       const list = notifications.filter(n =>
-        n.toUserId === currentUser.id || (sysAdmin && n.toUserId === 'ADMIN_ALL')
+        n.toUserId === currentUser.id || (anyAdmin && n.toUserId === 'ADMIN_ALL')
       );
       const box = document.getElementById('notifications-list');
       box.innerHTML = list.length
@@ -3913,9 +3919,9 @@
 
     function markAllNotificationsRead() {
       if (!currentUser) return;
-      const sysAdmin = isSystemAdmin(currentUser);
+      const anyAdmin = isAnyAdminAccount(currentUser);
       notifications.forEach(n => {
-        if (n.toUserId === currentUser.id || (sysAdmin && n.toUserId === 'ADMIN_ALL')) {
+        if (n.toUserId === currentUser.id || (anyAdmin && n.toUserId === 'ADMIN_ALL')) {
           n.read = true;
         }
       });
@@ -4331,6 +4337,9 @@
       const todayKey = formatDateOnly(now);
       let added = false;
 
+      // Collect all admin / coordinator accounts so every admin receives a dedicated notification
+      const allAdminUsers = users.filter(u => u.active !== false && isAnyAdminAccount(u));
+
       for (const p of permits) {
         if (!p || p.status === 'CLOSED') continue;
         const endMs = p.validUntil || parseEndDateEndOfDayMs(p.endDate);
@@ -4338,37 +4347,57 @@
 
         const rem = endMs - now;
         // Trigger alert if permit is within 48 hours (2 days) of expiring
-        if (rem > 0 && rem <= TWO_DAYS_MS && p._expiringNotifiedDate !== todayKey) {
-          p._expiringNotifiedDate = todayKey;
-          p._expiringNotified = true;
-          p.updatedAt = now;
-
+        if (rem > 0 && rem <= TWO_DAYS_MS) {
           const hoursLeft = Math.max(1, Math.ceil(rem / (3600 * 1000)));
           const endDateStr = formatDateOnly(p.endDate || endMs);
           const holderName = p.holderName || 'Current Holder';
+          let permitMarked = false;
 
-          // 1. Notification for the Current Holder
-          const holderNotifId = `ntf_exp_holder_${p.id}_${todayKey}`;
-          if (!notifications.some(x => x.id === holderNotifId)) {
-            const nHolder = {
-              id: holderNotifId,
-              toUserId: p.holderId || 'ADMIN_ALL',
-              toRole: 'USER',
-              title: `⏰ Expiring Within 48h / ينتهي خلال يومين: ${p.permitNumber}`,
-              body: `Permit ${p.permitNumber} (${p.type}) at ${p.location} expires in ~${hoursLeft}h (End Date: ${endDateStr}). Please renew or close it.`,
-              ts: now,
-              read: false
-            };
-            notifications.unshift(nHolder);
-            publishRecordToCloud('notif', nHolder);
-            added = true;
+          // 1. Notification for the Current Holder (المستخدم الذي معه التصريح)
+          if (p.holderId) {
+            const holderNotifId = `ntf_exp_holder_${p.id}_${p.holderId}_${todayKey}`;
+            if (!notifications.some(x => x.id === holderNotifId)) {
+              const nHolder = {
+                id: holderNotifId,
+                toUserId: p.holderId,
+                toRole: 'USER',
+                title: `⏰ Expiring Within 48h / ينتهي خلال يومين: ${p.permitNumber}`,
+                body: `Permit ${p.permitNumber} (${p.type}) at ${p.location} expires in ~${hoursLeft}h (End Date: ${endDateStr}). Please renew or close it.`,
+                ts: now,
+                read: false
+              };
+              notifications.unshift(nHolder);
+              publishRecordToCloud('notif', nHolder);
+              added = true;
+              permitMarked = true;
+            }
           }
 
-          // 2. Notification for System Admin & PTW Coordinators
-          const adminNotifId = `ntf_exp_admin_${p.id}_${todayKey}`;
-          if (!notifications.some(x => x.id === adminNotifId)) {
-            const nAdmin = {
-              id: adminNotifId,
+          // 2. Notification for EVERY Admin account individually + ADMIN_ALL broadcast
+          for (const adm of allAdminUsers) {
+            if (adm.id === p.holderId) continue; // Already received holder notification above
+            const admNotifId = `ntf_exp_adm_${p.id}_${adm.id}_${todayKey}`;
+            if (!notifications.some(x => x.id === admNotifId)) {
+              const nAdm = {
+                id: admNotifId,
+                toUserId: adm.id,
+                toRole: 'ADMIN',
+                title: `⏰ Admin Alert — Permit Expiring Soon (${p.permitNumber})`,
+                body: `Permit ${p.permitNumber} (${p.type}) at ${p.location} held by ${holderName} expires on ${endDateStr} (~${hoursLeft}h left).`,
+                ts: now,
+                read: false
+              };
+              notifications.unshift(nAdm);
+              publishRecordToCloud('notif', nAdm);
+              added = true;
+              permitMarked = true;
+            }
+          }
+
+          const broadcastAdminNotifId = `ntf_exp_admin_all_${p.id}_${todayKey}`;
+          if (!notifications.some(x => x.id === broadcastAdminNotifId)) {
+            const nAdminBroadcast = {
+              id: broadcastAdminNotifId,
               toUserId: 'ADMIN_ALL',
               toRole: 'ADMIN',
               title: `⏰ Permit Expiring Soon (${p.permitNumber})`,
@@ -4376,15 +4405,21 @@
               ts: now,
               read: false
             };
-            notifications.unshift(nAdmin);
-            publishRecordToCloud('notif', nAdmin);
+            notifications.unshift(nAdminBroadcast);
+            publishRecordToCloud('notif', nAdminBroadcast);
             added = true;
+            permitMarked = true;
           }
 
-          publishRecordToCloud('permit', p);
+          if (permitMarked && p._expiringNotifiedDate !== todayKey) {
+            p._expiringNotifiedDate = todayKey;
+            p._expiringNotified = true;
+            p.updatedAt = now;
+            publishRecordToCloud('permit', p);
 
-          if (currentUser && (p.holderId === currentUser.id || isSystemAdmin(currentUser) || isCoordinatorOrAdmin(currentUser))) {
-            showToast(`⏰ تنبيه: التصريح ${p.permitNumber} (${p.location}) سينتهي خلال أقل من يومين (${endDateStr})!`, 'warn');
+            if (currentUser && (p.holderId === currentUser.id || isAnyAdminAccount(currentUser))) {
+              showToast(`⏰ تنبيه: التصريح ${p.permitNumber} (${p.location}) سينتهي خلال أقل من يومين (${endDateStr})!`, 'warn');
+            }
           }
         }
       }
