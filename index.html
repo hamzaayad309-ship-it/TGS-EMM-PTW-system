@@ -867,57 +867,57 @@
             <button type="button" onclick="clearSignaturePad()" class="text-[11px] font-bold text-red-600 hover:underline">Clear / مسح</button>
           </div>
           <canvas id="signature-canvas" width="380" height="150"
-            class="w-full h-36 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl touch-none cursor-crosshair"></canvas>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('signature-handover-modal')" class="lbl-cancel px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancel</button>
-          <button type="button" onclick="confirmSignedHandoverAcceptance()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow">
-            ✅ Confirm &amp; Accept Custody
-          </button>
-        </div>
-      </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal('renew-permit-modal')" class="lbl-cancel px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold shadow">
+              ↻ Issue Renewed Permit
+            </button>
+          </div>
+      </form>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 13: RENEW EXPIRED PERMIT (NEW PERMIT NUMBER & DATES)              -->
+  <!-- MODAL 14: WHATSAPP EXPIRY REMINDER (PERMIT HOLDER OR ADMINISTRATION)    -->
   <!-- ======================================================================= -->
-  <div id="renew-permit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="wa-expiry-reminder-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
-      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <h3 class="font-bold text-base">↻ Renew Expired Permit / تجديد تصريح منتهي</h3>
-        <button type="button" onclick="closeModal('renew-permit-modal')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      <div class="px-6 py-4 bg-emerald-700 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">📲 WhatsApp Expiry Reminder / تذكير واتساب</h3>
+        <button type="button" onclick="closeModal('wa-expiry-reminder-modal')" class="text-emerald-100 hover:text-white text-xl font-bold">&times;</button>
       </div>
-      <form onsubmit="handleConfirmRenewPermit(event)" class="p-6 space-y-4 text-xs">
-        <input type="hidden" id="renew-old-permit-id" />
-        <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-900 space-y-1">
-          <div class="font-extrabold">Previous Expired Permit / التصريح القديم المنتهي:</div>
-          <div id="renew-old-permit-label" class="font-bold"></div>
+      <div class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="wa-rem-permit-id" />
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 space-y-1">
+          <div class="font-extrabold">Permit Details / بيانات التصريح:</div>
+          <div id="wa-rem-permit-summary" class="font-bold"></div>
         </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">New Permit Number / رقم التصريح الجديد *</label>
-          <input id="renew-new-permit-number" type="text" required placeholder="e.g. PTW-2026-002"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-extrabold outline-none focus:border-amber-400" />
+
+        <div class="space-y-1">
+          <label for="wa-rem-custom-phone" class="block font-extrabold text-slate-700">Phone Number (Optional) / رقم الواتساب (اختياري):</label>
+          <input id="wa-rem-custom-phone" type="text" placeholder="e.g. 9647701234567"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-slate-900 focus:outline-none focus:border-emerald-500" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Work Start Date / تاريخ بدء العمل *</label>
-            <input id="renew-new-start-date" type="date" required
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold outline-none focus:border-amber-400" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Work End Date / تاريخ انتهاء العمل *</label>
-            <input id="renew-new-end-date" type="date" required
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold outline-none focus:border-amber-400" />
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('renew-permit-modal')" class="lbl-cancel px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancel</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold shadow">
-            ↻ Issue Renewed Permit
+
+        <div class="space-y-2">
+          <label class="block font-extrabold text-slate-700">Choose Recipient / اختر جهة الإرسال:</label>
+          <button type="button" onclick="sendExpiryReminderWhatsApp('holder')"
+            class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow flex items-center justify-between transition cursor-pointer">
+            <span>👷 Send to Permit Holder / إرسال للمستخدم حامل التصريح</span>
+            <span id="wa-rem-holder-name" class="text-[11px] bg-emerald-800/60 px-2 py-0.5 rounded-lg"></span>
+          </button>
+
+          <button type="button" onclick="sendExpiryReminderWhatsApp('admin')"
+            class="w-full py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold shadow flex items-center justify-between transition cursor-pointer">
+            <span>🛡️ Send to Administration / إرسال للإدارة</span>
+            <span class="text-[11px] bg-slate-700 px-2 py-0.5 rounded-lg">Admin / PTW</span>
           </button>
         </div>
-      </form>
+
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="closeModal('wa-expiry-reminder-modal')" class="lbl-cancel px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancel</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3448,6 +3448,61 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(msgLines)}`, '_blank');
     }
 
+    function openExpiryReminderModal(permitId) {
+      const p = permits.find(x => x.id === permitId);
+      if (!p) return;
+      document.getElementById('wa-rem-permit-id').value = p.id;
+      document.getElementById('wa-rem-permit-summary').textContent =
+        `${p.permitNumber} (${p.type}) — ${p.location} | End Date: ${formatDateOnly(p.endDate || p.validUntil)}`;
+      document.getElementById('wa-rem-holder-name').textContent = p.holderName || 'Holder';
+      const holderUser = users.find(u => u.id === p.holderId);
+      document.getElementById('wa-rem-custom-phone').value = (holderUser && holderUser.phone) ? holderUser.phone : '';
+      openModal('wa-expiry-reminder-modal');
+    }
+
+    function sendExpiryReminderWhatsApp(targetType) {
+      const permitId = document.getElementById('wa-rem-permit-id').value;
+      const p = permits.find(x => x.id === permitId);
+      if (!p) return;
+
+      const holderUser = users.find(u => u.id === p.holderId);
+      const adminUser = users.find(u =>
+        (u.username && u.username.toLowerCase() === 'admin') ||
+        (u.fullName && u.fullName.toLowerCase().includes('coordinator'))
+      );
+
+      const targetUser = targetType === 'holder' ? holderUser : adminUser;
+      const greetingName = targetType === 'holder'
+        ? (p.holderName || 'Permit Holder')
+        : 'PTW Administration / الإدارة';
+
+      const portalUrl = `${window.location.origin}${window.location.pathname}`;
+      const msgLines = [
+        `⏰ *PTW Expiry Reminder / تذكير بقرب انتهاء تصريح العمل*`,
+        `Hello ${greetingName},`,
+        `Please be reminded that the following Work Permit is expiring soon / سينتهي قريباً:`,
+        `- *Permit Number:* ${p.permitNumber}`,
+        `- *Permit Type:* ${p.type}`,
+        `- *Work Location:* ${p.location}`,
+        `- *Current Holder:* ${p.holderName || '-'}`,
+        `- *End Date:* ${formatDateOnly(p.endDate || p.validUntil)}`,
+        ``,
+        `Please take action to *Renew* or *Close* the permit in the portal:`,
+        `يرجى الدخول إلى البوابة لاتخاذ اللازم بـ *تجديد التصريح* أو *إغلاقه*:`,
+        `${portalUrl}`
+      ].join('\n');
+
+      const manualPhone = document.getElementById('wa-rem-custom-phone').value.trim();
+      const rawPhone = manualPhone || (targetUser && targetUser.phone ? targetUser.phone : '');
+      const cleanPhone = rawPhone ? normalizeDigits(rawPhone).replace(/[^\d]/g, '') : '';
+      const waUrl = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msgLines)}`
+        : `https://wa.me/?text=${encodeURIComponent(msgLines)}`;
+
+      closeModal('wa-expiry-reminder-modal');
+      window.open(waUrl, '_blank');
+    }
+
     function refreshAllUI() {
       if (!currentUser) return;
       const t = I18N[currentLang] || I18N.en;
@@ -3703,6 +3758,7 @@
               ${allowEdit ? `<button type="button" onclick="openEditPermitModal('${p.id}')" class="py-2 px-2.5 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-800 text-xs font-extrabold">✏️ ${escapeHtml(t.editBtn)}</button>` : ''}
               <button type="button" onclick="openAuditModal('${p.id}')" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">📋 ${escapeHtml(t.auditBtn)}</button>
               <button type="button" onclick="printPermitPDFReport('${p.id}')" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">📄 ${escapeHtml(t.pdfBtn)}</button>
+              ${p.status !== 'CLOSED' ? `<button type="button" onclick="openExpiryReminderModal('${p.id}')" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm">📲 WA Remind</button>` : ''}
               <button type="button" onclick="sharePermitWhatsApp('${p.id}')" class="py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">💬</button>
               ${sysAdmin ? `<button type="button" onclick="deletePermit('${p.id}')" class="py-2 px-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">🗑️</button>` : ''}
             </div>
