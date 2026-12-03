@@ -205,26 +205,26 @@
 
     <!-- MAIN CONTENT AREA -->
     <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      <!-- PROMINENT LARGE-FONT EXPIRY ALERT BANNER ON MAIN SCREEN -->
-      <div id="main-expiry-banner" class="hidden rounded-3xl bg-gradient-to-r from-amber-50 via-orange-50 to-red-50 border-2 border-orange-500 shadow-lg p-5 sm:p-6 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <span class="text-3xl sm:text-4xl animate-bounce">⏰</span>
+      <!-- COMPACT & CLEAR EXPIRY ALERT BANNER ON MAIN SCREEN -->
+      <div id="main-expiry-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-red-50 border border-orange-400 shadow-sm p-3.5 sm:p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">⏰</span>
             <div>
-              <h2 id="main-expiry-banner-title" class="text-lg sm:text-xl font-extrabold text-orange-950 leading-snug">
+              <h2 id="main-expiry-banner-title" class="text-xs sm:text-sm font-extrabold text-orange-950 leading-snug">
                 تنبيه هام: تصاريح عمل تقترب من الانتهاء (خلال يومين)
               </h2>
-              <p id="main-expiry-banner-sub" class="text-sm sm:text-base font-bold text-orange-800">
+              <p id="main-expiry-banner-sub" class="text-[11px] sm:text-xs font-semibold text-orange-800">
                 يرجى اتخاذ اللازم بتجديد التصاريح أدناه أو إغلاقها قبل انتهاء صلاحيتها:
               </p>
             </div>
           </div>
           <button type="button" onclick="selectKpiQuickFilter('EXPIRING_2D')"
-            class="px-4 py-2.5 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white text-sm sm:text-base font-extrabold shadow transition cursor-pointer">
+            class="px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
             عرض التصاريح القريبة من الانتهاء
           </button>
         </div>
-        <div id="main-expiry-banner-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1"></div>
+        <div id="main-expiry-banner-list" class="grid grid-cols-1 lg:grid-cols-2 gap-2 pt-0.5"></div>
       </div>
 
       <!-- PERMITS DASHBOARD VIEW -->
@@ -3669,25 +3669,25 @@
         const hoursLeft = Math.max(1, Math.ceil((endMs - now) / (3600 * 1000)));
         const endDateStr = formatDateOnly(p.endDate || endMs);
         return `
-          <div class="p-4 rounded-2xl bg-white border-2 border-orange-300 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="text-base sm:text-lg font-extrabold text-slate-900">
-                🚨 ${escapeHtml(p.permitNumber)} <span class="text-sm font-extrabold text-orange-700">(${escapeHtml(p.type)})</span>
+          <div class="p-3 rounded-xl bg-white border border-orange-300 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900">
+                🚨 ${escapeHtml(p.permitNumber)} <span class="text-[11px] font-extrabold text-orange-700">(${escapeHtml(p.type)})</span>
               </div>
-              <div class="text-sm sm:text-base font-bold text-slate-700">
+              <div class="text-xs font-semibold text-slate-700">
                 📍 ${escapeHtml(p.location)}
               </div>
-              <div class="text-sm font-extrabold text-red-700">
+              <div class="text-[11px] font-bold text-red-700">
                 👷 ${escapeHtml(p.holderName || '-')} &nbsp;|&nbsp; ⏳ ينتهي: ${endDateStr} (متبقي ~${hoursLeft} ساعة)
               </div>
             </div>
-            <div class="flex flex-wrap gap-2 shrink-0">
+            <div class="flex flex-wrap gap-1.5 shrink-0">
               <button type="button" onclick="openClosureRequestModal('${p.id}')"
-                class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold cursor-pointer">
+                class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer">
                 🔒 إغلاق
               </button>
               <button type="button" onclick="openExpiryReminderModal('${p.id}')"
-                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold cursor-pointer">
+                class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">
                 📲 واتساب
               </button>
             </div>
