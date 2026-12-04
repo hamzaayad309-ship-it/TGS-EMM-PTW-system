@@ -48,326 +48,324 @@
   <!-- ======================================================================= -->
   <!-- 1. LOGIN SCREEN                                                         -->
   <!-- ======================================================================= -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800">
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
-      <div class="px-6 py-6 bg-slate-900 text-white flex items-center justify-between">
+      <div class="p-6 sm:p-8 bg-slate-900 text-white flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow">
+          <div class="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center text-base shadow">
             PTW
           </div>
           <div>
-            <h1 id="login-brand-title" class="text-base font-extrabold tracking-tight">Work Permit System</h1>
-            <p id="login-brand-sub" class="text-xs text-slate-400">Handover &amp; Closure Portal</p>
+            <h1 id="login-brand-title" class="text-lg font-extrabold tracking-tight">Work Permit System</h1>
+            <p id="login-brand-sub" class="text-xs text-slate-300">Handover, Renewal &amp; Closure Portal</p>
           </div>
         </div>
-        <button type="button" onclick="toggleLanguage()" id="login-lang-btn"
+        <button id="login-lang-btn" type="button" onclick="toggleLanguage()"
           class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700 transition">
           العربية
         </button>
       </div>
 
-      <form onsubmit="handleLogin(event)" class="p-6 sm:p-8 space-y-5">
+      <form onsubmit="handleLogin(event)" class="p-6 sm:p-8 space-y-4">
         <div>
-          <h2 id="login-heading" class="text-xl font-extrabold text-slate-900">Sign In to Portal</h2>
-          <p id="login-subheading" class="text-xs text-slate-500 mt-1">Enter your authorized username and password</p>
+          <h2 id="login-heading" class="text-base font-extrabold text-slate-900">Sign In to Portal</h2>
+          <p id="login-subheading" class="text-xs text-slate-500 mt-0.5">Enter your assigned credentials to access PTW workspace</p>
         </div>
 
-        <div id="login-error-box" class="hidden p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">
-          <span id="login-error-text">Invalid credentials</span>
+        <div id="login-error-box" class="hidden p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">
+          <span id="login-error-text"></span>
         </div>
 
-        <div class="space-y-4">
-          <div>
-            <label id="lbl-login-user" class="block text-xs font-bold text-slate-700 mb-1.5">Username</label>
-            <input id="login-username" type="text" required autocomplete="username" placeholder="e.g. admin"
-              class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
-          </div>
-          <div>
-            <label id="lbl-login-pass" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
-            <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
-              class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition" />
-          </div>
+        <div>
+          <label id="lbl-login-user" for="login-username" class="block text-xs font-bold text-slate-700 mb-1.5">Username</label>
+          <input id="login-username" type="text" required autocomplete="username" placeholder="Enter username"
+            class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-semibold outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30" />
+        </div>
+
+        <div>
+          <label id="lbl-login-pass" for="login-password" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+            class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-semibold outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30" />
         </div>
 
         <button type="submit"
-          class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2">
+          class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
           <span id="login-btn-label">Sign In</span>
         </button>
 
-        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-          <span>Firebase Cloud Sync Active</span>
-          <span class="inline-flex items-center gap-1.5 text-emerald-600 font-bold">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span> Online
-          </span>
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span class="font-bold text-emerald-700">● TGS EMM PTW Cloud Portal</span>
+          <span>Firebase Sync</span>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- 2. MAIN APPLICATION SHELL                                               -->
+  <!-- 2. MAIN APPLICATION WORKSPACE                                           -->
   <!-- ======================================================================= -->
-  <div id="app-shell" class="hidden flex-1 flex flex-col">
-    <!-- TOP HEADER -->
-    <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-md">
+  <div id="app-shell" class="hidden flex-1 flex flex-col w-full">
+
+    <!-- TOP NAVIGATION HEADER -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-lg border-b border-slate-800 w-full">
       <div class="w-full px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-        <!-- Brand -->
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-base shadow">
+          <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center text-sm shadow">
             PTW
           </div>
           <div>
-            <div class="flex items-center gap-2">
-              <span class="font-extrabold text-sm sm:text-base tracking-tight">PTW Control Portal</span>
-              <span id="sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
-                <span id="sync-status-label">Cloud Synced</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-extrabold text-sm sm:text-base tracking-tight">TGS EMM — Work Permit Control</span>
+              <span id="sync-status-label" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                Connecting Firebase...
               </span>
             </div>
-            <p class="text-[11px] text-slate-400">Work Permit Handover, Renewal &amp; Closure</p>
+            <p class="text-[11px] text-slate-400">Handover, Renewal &amp; Closure System</p>
           </div>
         </div>
 
-        <!-- User Controls -->
-        <div class="flex items-center gap-2 sm:gap-3">
-          <button type="button" id="sync-now-btn" onclick="fetchLatestCloudState(true)" title="Force Cloud Sync"
-            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-slate-700 transition flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="sync-now-btn" type="button" onclick="fetchLatestCloudState(true)"
+            class="px-3 py-2 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 text-xs font-bold text-sky-200 flex items-center gap-1.5 transition cursor-pointer">
             <span>🔄</span>
-            <span id="btn-sync-text" class="hidden sm:inline">Sync</span>
+            <span id="btn-sync-text">Sync</span>
           </button>
 
           <button type="button" onclick="openNotificationsModal()"
-            class="relative p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+            class="relative p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition cursor-pointer">
             <span>🔔</span>
-            <span id="notif-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-red-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+            <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
           </button>
 
-          <button type="button" onclick="toggleLanguage()" id="header-lang-btn"
-            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700 transition">
+          <button id="header-lang-btn" type="button" onclick="toggleLanguage()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 transition cursor-pointer">
             العربية
           </button>
 
-          <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-slate-800/90 border border-slate-700">
-            <div id="header-avatar" class="w-7 h-7 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">U</div>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-800/90 border border-slate-700">
+            <div id="header-avatar" class="w-7 h-7 rounded-full bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center">U</div>
             <div class="leading-tight">
-              <div id="header-user-name" class="text-xs font-extrabold text-white whitespace-normal break-words">User</div>
-              <div id="header-user-role" class="text-[10px] font-semibold text-amber-400 uppercase">PA</div>
+              <div id="header-user-name" class="text-xs font-bold text-white">User</div>
+              <div id="header-user-role" class="text-[10px] font-semibold text-amber-300">PA</div>
             </div>
           </div>
 
-          <button type="button" onclick="openChangePasswordModal()" title="Change Password"
-            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold transition flex items-center gap-1.5">
-            <span>🔑</span>
-            <span id="btn-change-pass-text" class="hidden sm:inline">Password</span>
+          <button type="button" onclick="openChangePasswordModal()"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-200 transition cursor-pointer">
+            🔑 <span id="btn-change-pass-text">Password</span>
           </button>
 
           <button type="button" onclick="handleLogout()"
-            class="px-3.5 py-2 rounded-xl bg-red-600/90 hover:bg-red-600 text-white text-xs font-bold transition">
+            class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition cursor-pointer">
             <span id="btn-logout-text">Logout</span>
           </button>
         </div>
       </div>
 
       <!-- NAVIGATION TABS -->
-      <div class="bg-slate-950/60 border-t border-slate-800">
-        <div class="w-full px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 py-2">
+      <div class="bg-slate-950/80 border-t border-slate-800 w-full">
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="switchTab('all')" id="tab-all"
-              class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-amber-400 text-slate-950">
-              <span>🌐</span> <span id="tab-all-label">All Site Permits</span>
-            </button>
-            <button type="button" onclick="switchTab('my')" id="tab-my"
-              class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
-              <span>📋</span> <span id="tab-my-label">My Permits</span>
-            </button>
-            <button type="button" onclick="switchTab('incoming')" id="tab-incoming"
-              class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
-              <span>📥</span> <span id="tab-incoming-label">Incoming Handovers</span>
-              <span id="incoming-count-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">0</span>
-            </button>
-            <button type="button" onclick="switchTab('registry')" id="tab-registry"
+            <button type="button" id="tab-all" onclick="switchTab('all')"
               class="hidden px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
-              <span>📒</span> <span id="tab-registry-label">Permits Registry</span>
+              <span>🌐</span>
+              <span id="tab-all-label">All Site Permits</span>
             </button>
-            <button type="button" onclick="switchTab('admin')" id="tab-admin"
-              class="hidden px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-amber-300 hover:bg-slate-800 border border-amber-400/30">
-              <span>🛡️</span> <span id="tab-admin-label">System Admin</span>
+            <button type="button" id="tab-my" onclick="switchTab('my')"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-emerald-500 text-slate-950">
+              <span>📋</span>
+              <span id="tab-my-label">My Permits</span>
+            </button>
+            <button type="button" id="tab-incoming" onclick="switchTab('incoming')"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
+              <span>📥</span>
+              <span id="tab-incoming-label">Incoming Handovers</span>
+              <span id="incoming-count-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">0</span>
+            </button>
+            <button type="button" id="tab-registry" onclick="switchTab('registry')"
+              class="hidden px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
+              <span>📒</span>
+              <span id="tab-registry-label">Permits Registry</span>
+            </button>
+            <button type="button" id="tab-admin" onclick="switchTab('admin')"
+              class="hidden px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:bg-slate-800">
+              <span>🛡️</span>
+              <span id="tab-admin-label">Admin Control</span>
             </button>
           </div>
 
           <button type="button" onclick="openNewPermitModal()"
-            class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
-            <span>➕</span> <span id="btn-new-permit-text">New Permit</span>
+            class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow transition flex items-center gap-1.5 cursor-pointer">
+            <span>➕</span>
+            <span id="btn-new-permit-text">New Permit</span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- MAIN CONTENT AREA -->
-    <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      <!-- COMPACT & CLEAR EXPIRY ALERT BANNER ON MAIN SCREEN -->
-      <div id="main-expiry-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-red-50 border border-orange-400 shadow-sm p-3.5 sm:p-4 space-y-2.5">
+    <!-- MAIN WORKSPACE BODY -->
+    <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+      <!-- EXPIRY WARNING BANNER ON MAIN SCREEN (COMPACT & READABLE) -->
+      <div id="main-expiry-banner" class="hidden rounded-2xl bg-orange-50 border-2 border-orange-300 p-4 shadow-sm space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="text-xl">⏰</span>
-            <div>
-              <h2 id="main-expiry-banner-title" class="text-xs sm:text-sm font-extrabold text-orange-950 leading-snug">
-                تنبيه هام: تصاريح عمل تقترب من الانتهاء (خلال يومين)
-              </h2>
-              <p id="main-expiry-banner-sub" class="text-[11px] sm:text-xs font-semibold text-orange-800">
-                يرجى اتخاذ اللازم بتجديد التصاريح أدناه أو إغلاقها قبل انتهاء صلاحيتها:
-              </p>
-            </div>
+          <div>
+            <h3 id="main-expiry-banner-title" class="text-sm font-extrabold text-orange-950">⚠️ Important Alert: Work Permits Expiring Within 2 Days</h3>
+            <p id="main-expiry-banner-sub" class="text-xs font-semibold text-orange-800">Please renew or close these permits before they expire:</p>
           </div>
-          <button type="button" onclick="selectKpiQuickFilter('EXPIRING_2D')"
-            class="px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
-            عرض التصاريح القريبة من الانتهاء
+          <button type="button" onclick="activeKpiQuickFilter='EXPIRING_2D'; currentPermitsPage=1; refreshAllUI();"
+            class="px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold cursor-pointer">
+            Filter Expiring / تصفية المنتهية قريباً
           </button>
         </div>
-        <div id="main-expiry-banner-list" class="grid grid-cols-1 lg:grid-cols-2 gap-2 pt-0.5"></div>
+        <div id="main-expiry-banner-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
       </div>
 
-      <!-- PERMITS DASHBOARD VIEW -->
-      <section id="permits-section" class="space-y-6">
-        <!-- KPI CARDS (CLICKABLE FILTERS) -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-          <button type="button" id="kpi-card-ACTIVE" onclick="selectKpiQuickFilter('ACTIVE')"
+      <!-- SECTION A: PERMITS BOARD -->
+      <section id="permits-section" class="space-y-5">
+        <!-- 6 CLICKABLE KPI CARDS -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <button type="button" id="kpi-card-ACTIVE" onclick="activeKpiQuickFilter = (activeKpiQuickFilter === 'ACTIVE' ? 'ALL' : 'ACTIVE'); currentPermitsPage=1; refreshAllUI();"
             class="glass-card rounded-2xl p-4 text-left transition hover:shadow-md cursor-pointer focus:outline-none">
-            <div id="kpi-active-label" class="text-xs font-bold text-slate-500">Active Permits</div>
+            <div id="kpi-active-label" class="text-[11px] font-bold text-slate-500">Active Permits</div>
             <div id="kpi-active-val" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
           </button>
-          <button type="button" id="kpi-card-EXPIRING_2D" onclick="selectKpiQuickFilter('EXPIRING_2D')"
+
+          <button type="button" id="kpi-card-EXPIRING_2D" onclick="activeKpiQuickFilter = (activeKpiQuickFilter === 'EXPIRING_2D' ? 'ALL' : 'EXPIRING_2D'); currentPermitsPage=1; refreshAllUI();"
             class="glass-card rounded-2xl p-4 text-left transition hover:shadow-md cursor-pointer focus:outline-none">
-            <div id="kpi-expiring-label" class="text-xs font-bold text-slate-500">Expiring Within 2 Days</div>
+            <div id="kpi-expiring-label" class="text-[11px] font-bold text-orange-700">Expiring Within 2 Days</div>
             <div id="kpi-expiring-val" class="text-2xl font-extrabold text-orange-600 mt-1">0</div>
           </button>
-          <button type="button" id="kpi-card-PENDING" onclick="selectKpiQuickFilter('PENDING')"
+
+          <button type="button" id="kpi-card-PENDING" onclick="activeKpiQuickFilter = (activeKpiQuickFilter === 'PENDING' ? 'ALL' : 'PENDING'); currentPermitsPage=1; refreshAllUI();"
             class="glass-card rounded-2xl p-4 text-left transition hover:shadow-md cursor-pointer focus:outline-none">
-            <div id="kpi-pending-label" class="text-xs font-bold text-slate-500">Pending Handovers</div>
+            <div id="kpi-pending-label" class="text-[11px] font-bold text-slate-500">Pending Handovers</div>
             <div id="kpi-pending-val" class="text-2xl font-extrabold text-amber-500 mt-1">0</div>
           </button>
-          <button type="button" id="kpi-card-EXPIRED" onclick="selectKpiQuickFilter('EXPIRED')"
+
+          <button type="button" id="kpi-card-EXPIRED" onclick="activeKpiQuickFilter = (activeKpiQuickFilter === 'EXPIRED' ? 'ALL' : 'EXPIRED'); currentPermitsPage=1; refreshAllUI();"
             class="glass-card rounded-2xl p-4 text-left transition hover:shadow-md cursor-pointer focus:outline-none">
-            <div id="kpi-expired-label" class="text-xs font-bold text-slate-500">Expired Permits</div>
+            <div id="kpi-expired-label" class="text-[11px] font-bold text-slate-500">Expired Permits</div>
             <div id="kpi-expired-val" class="text-2xl font-extrabold text-red-600 mt-1">0</div>
           </button>
-          <button type="button" id="kpi-card-CLOSED" onclick="selectKpiQuickFilter('CLOSED')"
+
+          <button type="button" id="kpi-card-CLOSED" onclick="activeKpiQuickFilter = (activeKpiQuickFilter === 'CLOSED' ? 'ALL' : 'CLOSED'); currentPermitsPage=1; refreshAllUI();"
             class="glass-card rounded-2xl p-4 text-left transition hover:shadow-md cursor-pointer focus:outline-none">
-            <div id="kpi-closed-label" class="text-xs font-bold text-slate-500">Closed Permits</div>
+            <div id="kpi-closed-label" class="text-[11px] font-bold text-slate-500">Closed Permits</div>
             <div id="kpi-closed-val" class="text-2xl font-extrabold text-slate-700 mt-1">0</div>
           </button>
-          <button type="button" id="kpi-card-ALL" onclick="selectKpiQuickFilter('ALL')"
+
+          <button type="button" id="kpi-card-ALL" onclick="activeKpiQuickFilter = 'ALL'; currentPermitsPage=1; refreshAllUI();"
             class="glass-card rounded-2xl p-4 text-left transition hover:shadow-md cursor-pointer focus:outline-none">
-            <div id="kpi-total-label" class="text-xs font-bold text-slate-500">Total Visible</div>
+            <div id="kpi-total-label" class="text-[11px] font-bold text-slate-500">Total Visible</div>
             <div id="kpi-total-val" class="text-2xl font-extrabold text-blue-600 mt-1">0</div>
           </button>
         </div>
 
-        <!-- FILTER BAR -->
-        <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          <input id="search-input" type="text" oninput="refreshAllUI()" placeholder="Search permit number, location, holder..."
-            class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold outline-none focus:border-amber-400" />
-          <div class="flex flex-wrap gap-2">
-            <select id="filter-location" onchange="refreshAllUI()"
-              class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white outline-none focus:border-amber-400 max-w-full sm:max-w-[240px]">
-              <option value="ALL" id="opt-all-locations">All Locations</option>
-            </select>
-            <select id="filter-type" onchange="refreshAllUI()"
-              class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white outline-none">
-              <option value="ALL" id="opt-all-types">All Types</option>
-              <option value="HOT">HOT</option>
-              <option value="COLD">COLD</option>
-              <option value="BREAKING">BREAKING</option>
-              <option value="SPARK">SPARK</option>
-            </select>
+        <!-- SEARCH & FILTER CONTROLS -->
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center gap-3">
+          <div class="flex-1 min-w-[220px]">
+            <input id="search-input" type="text" oninput="currentPermitsPage=1; refreshAllUI();"
+              placeholder="Search permit number, location, holder, description..."
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:border-amber-400" />
           </div>
+          <select id="filter-location" onchange="currentPermitsPage=1; refreshAllUI();"
+            class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white max-w-[220px]">
+            <option id="opt-all-locations" value="ALL">All Locations</option>
+          </select>
+          <select id="filter-type" onchange="currentPermitsPage=1; refreshAllUI();"
+            class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+            <option id="opt-all-types" value="ALL">All Types</option>
+            <option value="HOT">HOT</option>
+            <option value="COLD">COLD</option>
+            <option value="BREAKING">BREAKING</option>
+            <option value="SPARK">SPARK</option>
+          </select>
+          <select id="filter-status" onchange="activeKpiQuickFilter = this.value; currentPermitsPage=1; refreshAllUI();"
+            class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+            <option id="opt-all-statuses" value="ALL">All Statuses</option>
+            <option id="opt-status-active" value="ACTIVE">Active</option>
+            <option id="opt-status-expiring" value="EXPIRING_2D">Expiring Soon</option>
+            <option id="opt-status-expired" value="EXPIRED">Expired - Not Closed</option>
+            <option id="opt-status-pending" value="PENDING">Pending Handover</option>
+            <option id="opt-status-closed" value="CLOSED">Closed</option>
+          </select>
         </div>
 
-        <!-- PERMITS CARDS GRID -->
-        <div id="permits-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4"></div>
+        <!-- PERMITS GRID -->
+        <div id="permits-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
 
-        <!-- PAGINATION CONTROLS FOR LARGE DATASETS (>5000 PERMITS) -->
-        <div id="permits-pagination" class="hidden glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
-          <div id="pagination-info" class="text-slate-600">Page 1 of 1</div>
+        <!-- PAGINATION -->
+        <div id="permits-pagination" class="hidden glass-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="pagination-info" class="font-bold text-slate-600"></span>
           <div class="flex items-center gap-2">
-            <button type="button" id="btn-prev-page" onclick="changePermitsPage(-1)"
-              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 disabled:opacity-40 transition">
-              ◀ Prev
-            </button>
-            <button type="button" id="btn-next-page" onclick="changePermitsPage(1)"
-              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-40 transition">
-              Next ▶
-            </button>
+            <button id="btn-prev-page" type="button" onclick="changePermitsPage(-1)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold disabled:opacity-40">◀ Prev</button>
+            <button id="btn-next-page" type="button" onclick="changePermitsPage(1)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold disabled:opacity-40">Next ▶</button>
           </div>
         </div>
       </section>
 
-      <!-- PERMITS REGISTRY VIEW (ADMIN / HSE VIEWER) -->
-      <section id="registry-section" class="hidden space-y-6">
-        <!-- TGS EMM PTW COORDINATOR DETAILED DATE-RANGE REPORT GENERATOR -->
-        <div id="coordinator-report-card" class="hidden glass-card rounded-3xl p-5 border-l-4 border-amber-400 space-y-4">
+      <!-- SECTION B: PERMITS REGISTRY & COORDINATOR REPORTS -->
+      <section id="registry-section" class="hidden space-y-5">
+        <div id="coordinator-report-card" class="hidden glass-card rounded-3xl p-6 border-2 border-amber-300 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-extrabold text-slate-900">📑 TGS EMM PTW Coordinator — Detailed Period Report</h3>
-              <p class="text-[11px] text-slate-500">Generate a full comprehensive report (Permits count, types, handovers, locations &amp; full audit trail) for any selected date range</p>
+              <h3 class="text-base font-extrabold text-slate-900">📑 TGS EMM PTW Coordinator — Detailed Period Report</h3>
+              <p class="text-xs text-slate-500">Export comprehensive period analytics, active/closed/renewed permits, and handover logs</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">TGS EMM PTW Coordinator</span>
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">Coordinator Report</span>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
             <div>
-              <label class="block font-bold text-slate-700 mb-1">From Date / من تاريخ *</label>
-              <input id="coord-report-from" type="date"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold bg-white outline-none focus:border-amber-400" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">From Date / من تاريخ *</label>
+              <input id="coord-report-from" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50" />
             </div>
             <div>
-              <label class="block font-bold text-slate-700 mb-1">To Date / إلى تاريخ *</label>
-              <input id="coord-report-to" type="date"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold bg-white outline-none focus:border-amber-400" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">To Date / إلى تاريخ *</label>
+              <input id="coord-report-to" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50" />
             </div>
             <button type="button" onclick="generateCoordinatorDetailedReport('pdf')"
-              class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold shadow transition flex items-center justify-center gap-1.5">
-              <span>🖨️</span> <span>Full Detailed Report (PDF)</span>
+              class="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow cursor-pointer">
+              🖨️ Full Detailed Report (PDF)
             </button>
             <button type="button" onclick="generateCoordinatorDetailedReport('csv')"
-              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow transition flex items-center justify-center gap-1.5">
-              <span>📊</span> <span>Export Period Excel (CSV)</span>
+              class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow cursor-pointer">
+              📊 Export Period Excel (CSV)
             </button>
           </div>
         </div>
 
-        <!-- HSE ANALYTICS SUMMARY CARDS -->
-        <div id="hse-analytics-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+        <div id="hse-analytics-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
 
         <div class="glass-card rounded-3xl overflow-hidden">
-          <div class="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm font-extrabold">📒 Master Permits Issuance Registry &amp; HSE Analytics</h3>
-              <p class="text-[11px] text-slate-400">Automatic chronological record of every permit issued by any user</p>
+              <h3 class="text-sm font-extrabold">📒 Master Permits Issuance Registry</h3>
+              <p class="text-xs text-slate-400">Complete chronological record of all site permits</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2">
               <button type="button" onclick="exportRegistryToCSV()"
-                class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
-                <span>📊</span> <span>Export Excel (CSV)</span>
+                class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+                📊 Export Excel (CSV)
               </button>
-              <span id="registry-total-badge" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">0 Records</span>
+              <span id="registry-total-badge" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">0 Records</span>
             </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-extrabold uppercase text-[11px]">
                   <th class="py-3 px-4">#</th>
                   <th class="py-3 px-4">Permit No.</th>
                   <th class="py-3 px-4">Type</th>
                   <th class="py-3 px-4">Location</th>
-                  <th class="py-3 px-4 w-1/4">Work Description</th>
-                  <th class="py-3 px-4">Issued By (User)</th>
+                  <th class="py-3 px-4 min-w-[220px]">Description</th>
+                  <th class="py-3 px-4">Issued By</th>
                   <th class="py-3 px-4">Current Holder</th>
                   <th class="py-3 px-4">Start Date</th>
                   <th class="py-3 px-4">End Date</th>
                   <th class="py-3 px-4">Status</th>
-                  <th class="py-3 px-4">Report</th>
+                  <th class="py-3 px-4">Actions</th>
                 </tr>
               </thead>
               <tbody id="registry-tbody" class="divide-y divide-slate-100"></tbody>
@@ -376,48 +374,32 @@
         </div>
       </section>
 
-      <!-- SYSTEM ADMINISTRATOR PANEL -->
+      <!-- SECTION C: ADMIN CONTROL PANEL -->
       <section id="admin-section" class="hidden space-y-6">
-        <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-4 border-amber-400">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">System Administrator Control Center</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Create users, approve permit closures, edit/delete records, and sync devices.</p>
+        <div class="glass-card rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">🛡️ System Administrator Control Panel</h3>
+              <p class="text-xs text-slate-500">Manage user accounts, cloud Firebase database, and system backups</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openCreateUserModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">➕ New User</button>
+              <button type="button" onclick="copyPortalLink()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">🔗 Copy Portal Link</button>
+              <button type="button" onclick="openCloudSetupModal()" class="px-3.5 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold cursor-pointer">☁️ Cloud DB</button>
+              <button type="button" onclick="exportFullSystemBackup()" class="px-3.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold cursor-pointer">💾 Backup JSON</button>
+              <button type="button" onclick="triggerRestoreSystemBackup()" class="px-3.5 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold cursor-pointer">📥 Restore JSON</button>
+              <input id="restore-backup-input" type="file" accept=".json" class="hidden" onchange="handleRestoreSystemBackup(event)" />
+            </div>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="exportFullSystemBackup()"
-              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow transition">
-              💾 Backup (.json)
-            </button>
-            <button type="button" onclick="triggerRestoreSystemBackup()"
-              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow transition">
-              📥 Restore (.json)
-            </button>
-            <input type="file" id="restore-backup-input" accept=".json,application/json" class="hidden" onchange="handleRestoreSystemBackup(event)" />
-            <button type="button" onclick="openCloudSetupModal()"
-              class="px-4 py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-extrabold transition">
-              ☁️ Cloud DB Setup
-            </button>
-            <button type="button" onclick="copyPortalLink()"
-              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
-              🔗 Copy Portal URL
-            </button>
-            <button type="button" onclick="openCreateUserModal()"
-              class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow transition">
-              ➕ Create New User
-            </button>
-          </div>
-        </div>
 
-        <!-- USERS TABLE -->
-        <div class="glass-card rounded-3xl overflow-hidden">
-          <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-            <h3 class="text-sm font-extrabold">Authorized System Users</h3>
-            <span id="admin-users-count" class="text-xs text-amber-300 font-bold">0 Users</span>
+          <div class="flex items-center justify-between pt-2">
+            <h4 class="text-xs font-extrabold uppercase text-slate-500">Registered Users</h4>
+            <span id="admin-users-count" class="text-xs font-extrabold text-slate-700">0 Users</span>
           </div>
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-extrabold uppercase text-[11px]">
                   <th class="py-3 px-4">Full Name</th>
                   <th class="py-3 px-4">Username</th>
                   <th class="py-3 px-4">Password</th>
@@ -429,22 +411,19 @@
               <tbody id="admin-users-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
-        </div>
 
-        <!-- ALL PERMITS MASTER TABLE -->
-        <div class="glass-card rounded-3xl overflow-hidden">
-          <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-            <h3 class="text-sm font-extrabold">All Site Permits (Master Control)</h3>
-            <span id="admin-permits-count" class="text-xs text-emerald-300 font-bold">0 Permits</span>
+          <div class="flex items-center justify-between pt-3">
+            <h4 class="text-xs font-extrabold uppercase text-slate-500">All Permits Management</h4>
+            <span id="admin-permits-count" class="text-xs font-extrabold text-slate-700">0 Permits</span>
           </div>
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-extrabold uppercase text-[11px]">
                   <th class="py-3 px-4">Permit No.</th>
                   <th class="py-3 px-4">Type</th>
                   <th class="py-3 px-4">Location</th>
-                  <th class="py-3 px-4">Current Holder</th>
+                  <th class="py-3 px-4">Holder</th>
                   <th class="py-3 px-4">Status</th>
                   <th class="py-3 px-4">Actions</th>
                 </tr>
@@ -454,11 +433,12 @@
           </div>
         </div>
       </section>
+
     </main>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 1: ISSUE NEW WORK PERMIT                                          -->
+  <!-- MODAL 1: ISSUE NEW WORK PERMIT (WITH SUPPORTING CERTIFICATES)           -->
   <!-- ======================================================================= -->
   <div id="new-permit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200 my-auto">
@@ -466,23 +446,20 @@
         <h3 id="modal-new-permit-title" class="font-bold text-base">Issue New Work Permit</h3>
         <button type="button" onclick="closeModal('new-permit-modal')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
       </div>
-      <form onsubmit="handleCreatePermit(event)" class="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto">
+      <form onsubmit="handleCreatePermit(event)" class="p-6 space-y-3.5 text-xs max-h-[85vh] overflow-y-auto">
         <div id="simops-warning-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-400 text-amber-950 space-y-2">
-          <div class="font-extrabold text-xs flex items-center gap-1.5 text-amber-900">
-            <span>⚠️</span>
-            <span>SIMOPS Conflict Alert / تنبيه تداخل أعمال متزامنة</span>
-          </div>
-          <div id="simops-warning-details" class="text-[11px] leading-relaxed"></div>
-          <label class="flex items-center gap-2 pt-1 font-bold text-slate-900 cursor-pointer">
-            <input type="checkbox" id="simops-ack-checkbox" class="w-4 h-4 rounded accent-amber-600" />
-            <span>I verified SIMOPS controls and want to proceed / تم التحقق من ضوابط التداخل وأرغب بالمتابعة</span>
+          <div class="font-extrabold text-amber-900">⚠️ SIMOPS Conflict Alert — Overlapping Permit Detected!</div>
+          <div id="simops-warning-details" class="space-y-1 text-[11px]"></div>
+          <label class="flex items-center gap-2 font-extrabold pt-1 cursor-pointer">
+            <input id="simops-ack-checkbox" type="checkbox" class="w-4 h-4 accent-amber-600" />
+            <span>I verified SIMOPS safety controls and confirm issuing this permit.</span>
           </label>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label id="lbl-permit-num" class="block font-bold text-slate-700 mb-1">Permit Number *</label>
-            <input id="new-permit-number" type="text" required placeholder="e.g. PTW-2026-001"
+            <input id="new-permit-number" type="text" required placeholder="e.g. H-0485"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold outline-none focus:border-amber-400" />
           </div>
           <div>
@@ -499,7 +476,7 @@
 
         <div>
           <label id="lbl-permit-loc" class="block font-bold text-slate-700 mb-1">Work Location *</label>
-          <input id="new-permit-location" type="text" required placeholder="e.g. Unit 100 - Compressor Area"
+          <input id="new-permit-location" type="text" required placeholder="e.g. CPF-174 Fire Water Tank B"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold outline-none focus:border-amber-400" />
         </div>
 
@@ -516,69 +493,61 @@
           </div>
         </div>
 
-        <div>
-          <label id="lbl-permit-desc" class="block font-bold text-slate-700 mb-1">Work Description *</label>
-          <textarea id="new-permit-desc" rows="2" required placeholder="Describe scope of work and safety controls..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold outline-none focus:border-amber-400"></textarea>
-        </div>
-
-        <!-- SUPPORTING CERTIFICATES ACCORDION & INPUTS -->
+        <!-- SUPPORTING CERTIFICATES COLLAPSIBLE FIELD -->
         <div class="rounded-2xl border border-slate-300 bg-slate-50 overflow-hidden">
           <button type="button" onclick="toggleSupportingCertificatesPanel()"
             class="w-full px-3.5 py-2.5 flex items-center justify-between text-left font-extrabold text-slate-800 hover:bg-slate-100 transition cursor-pointer">
             <span class="flex items-center gap-2">
               <span>📑 Supporting Certificates</span>
-              <span id="sup-cert-selected-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">0</span>
+              <span id="sup-cert-selected-badge" class="hidden px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold">0</span>
             </span>
-            <span id="sup-cert-arrow" class="text-slate-500 text-xs transition-transform">▼</span>
+            <span id="sup-cert-arrow" class="text-slate-500 text-xs">▼</span>
           </button>
 
-          <div id="supporting-certificates-panel" class="hidden p-3 pt-2 border-t border-slate-200 bg-white space-y-2">
-            <p class="text-[11px] text-slate-500 font-semibold mb-1">Select applicable certificate(s) and enter certificate number:</p>
-
-            <div class="flex items-center gap-2">
-              <label class="flex items-center gap-2 flex-1 font-bold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="sup-chk-elec" value="Electrical isolation" onchange="toggleSupCertInput('elec')" class="w-4 h-4 rounded accent-amber-500" />
+          <div id="supporting-certificates-panel" class="hidden p-3.5 border-t border-slate-200 bg-white space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                <input id="sup-chk-elec" type="checkbox" value="Electrical isolation" onchange="toggleSupCertInput('elec')" class="w-4 h-4 accent-indigo-600" />
                 <span>Electrical isolation</span>
               </label>
-              <input type="text" id="sup-num-elec" disabled placeholder="Cert. No."
-                class="w-32 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400 outline-none focus:border-amber-400" />
+              <input id="sup-num-elec" type="text" disabled placeholder="Cert. No."
+                class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400" />
             </div>
 
-            <div class="flex items-center gap-2">
-              <label class="flex items-center gap-2 flex-1 font-bold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="sup-chk-mech" value="Mechanical isolation" onchange="toggleSupCertInput('mech')" class="w-4 h-4 rounded accent-amber-500" />
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                <input id="sup-chk-mech" type="checkbox" value="Mechanical isolation" onchange="toggleSupCertInput('mech')" class="w-4 h-4 accent-indigo-600" />
                 <span>Mechanical isolation</span>
               </label>
-              <input type="text" id="sup-num-mech" disabled placeholder="Cert. No."
-                class="w-32 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400 outline-none focus:border-amber-400" />
+              <input id="sup-num-mech" type="text" disabled placeholder="Cert. No."
+                class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400" />
             </div>
 
-            <div class="flex items-center gap-2">
-              <label class="flex items-center gap-2 flex-1 font-bold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="sup-chk-conf" value="Confined spaces" onchange="toggleSupCertInput('conf')" class="w-4 h-4 rounded accent-amber-500" />
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                <input id="sup-chk-conf" type="checkbox" value="Confined spaces" onchange="toggleSupCertInput('conf')" class="w-4 h-4 accent-indigo-600" />
                 <span>Confined spaces</span>
               </label>
-              <input type="text" id="sup-num-conf" disabled placeholder="Cert. No."
-                class="w-32 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400 outline-none focus:border-amber-400" />
+              <input id="sup-num-conf" type="text" disabled placeholder="Cert. No."
+                class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400" />
             </div>
 
-            <div class="flex items-center gap-2">
-              <label class="flex items-center gap-2 flex-1 font-bold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="sup-chk-scaf" value="Scaffolding" onchange="toggleSupCertInput('scaf')" class="w-4 h-4 rounded accent-amber-500" />
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                <input id="sup-chk-scaf" type="checkbox" value="Scaffolding" onchange="toggleSupCertInput('scaf')" class="w-4 h-4 accent-indigo-600" />
                 <span>Scaffolding</span>
               </label>
-              <input type="text" id="sup-num-scaf" disabled placeholder="Cert. No."
-                class="w-32 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400 outline-none focus:border-amber-400" />
+              <input id="sup-num-scaf" type="text" disabled placeholder="Cert. No."
+                class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400" />
             </div>
 
-            <div class="flex items-center gap-2">
-              <label class="flex items-center gap-2 flex-1 font-bold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="sup-chk-rad" value="Radiographic" onchange="toggleSupCertInput('rad')" class="w-4 h-4 rounded accent-amber-500" />
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                <input id="sup-chk-rad" type="checkbox" value="Radiographic" onchange="toggleSupCertInput('rad')" class="w-4 h-4 accent-indigo-600" />
                 <span>Radiographic</span>
               </label>
-              <input type="text" id="sup-num-rad" disabled placeholder="Cert. No."
-                class="w-32 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400 outline-none focus:border-amber-400" />
+              <input id="sup-num-rad" type="text" disabled placeholder="Cert. No."
+                class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400" />
             </div>
           </div>
         </div>
@@ -588,7 +557,13 @@
           <select id="new-permit-handover-user"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold bg-white outline-none focus:border-amber-400">
           </select>
-          <p id="hint-permit-handover-to" class="text-[11px] text-slate-400 mt-1">If selected, an instant notification will be sent to the recipient to accept custody.</p>
+          <p id="hint-permit-handover-to" class="text-[11px] text-slate-400 mt-1">Leave empty to keep permit under your custody</p>
+        </div>
+
+        <div>
+          <label id="lbl-permit-desc" class="block font-bold text-slate-700 mb-1">Work Description *</label>
+          <textarea id="new-permit-desc" rows="3" required placeholder="Describe work scope..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold outline-none focus:border-amber-400"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -602,8 +577,8 @@
   <!-- ======================================================================= -->
   <!-- MODAL 2: EDIT WORK PERMIT                                               -->
   <!-- ======================================================================= -->
-  <div id="edit-permit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-200 my-auto">
+  <div id="edit-permit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="font-bold text-base">✏️ Edit Work Permit</h3>
         <button type="button" onclick="closeModal('edit-permit-modal')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
@@ -1065,6 +1040,7 @@
     const IDB_NAME = 'ptw_enterprise_idb_v1';
     const IDB_STORE = 'state_store';
     const TWO_DAYS_MS = 48 * 3600 * 1000;
+    const ONE_DAY_MS = 24 * 3600 * 1000;
     const PERMITS_PER_PAGE = 24;
 
     let currentLang = localStorage.getItem(LANG_KEY) || 'en';
@@ -1133,12 +1109,17 @@
       return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
     }
 
+    function canEarlyRenewPermit(user = currentUser) {
+      if (!user) return false;
+      return isSystemAdmin(user) || isCoordinatorOrAdmin(user);
+    }
+
     const I18N = {
       en: {
         brandTitle: 'Work Permit System',
-        brandSub: 'Handover & Closure Portal',
+        brandSub: 'Handover, Renewal & Closure Portal',
         loginHeading: 'Sign In to Portal',
-        loginSub: 'Enter your authorized username and password',
+        loginSub: 'Enter your assigned credentials to access PTW workspace',
         username: 'Username',
         password: 'Password',
         signIn: 'Sign In',
@@ -1154,7 +1135,7 @@
         incomingHandovers: 'Incoming Handovers',
         permitsRegistry: 'Permits Registry',
         allSitePermits: 'All Site Permits',
-        adminControl: 'System Admin',
+        adminControl: 'Admin Control',
         newPermit: 'New Permit',
         activePermits: 'Active Permits',
         expiringWithin2Days: 'Expiring Within 2 Days',
@@ -1162,13 +1143,12 @@
         expiredPermits: 'Expired Permits',
         closedPermits: 'Closed Permits',
         totalVisible: 'Total Visible',
-        searchPlaceholder: 'Search permit number, location, holder...',
-        allLocations: 'All Work Locations',
+        allLocations: 'All Locations',
         allTypes: 'All Types',
         allStatuses: 'All Statuses',
         statusActive: 'Active',
-        statusExpiring: 'Expiring Within 2 Days',
-        statusExpired: 'Expired',
+        statusExpiring: 'Expiring Soon',
+        statusExpired: 'Expired - Not Closed',
         statusPending: 'Pending Handover',
         statusPendingClose: 'Pending Closure Approval',
         statusClosed: 'Closed',
@@ -1177,26 +1157,26 @@
         permitType: 'Permit Type *',
         permitLoc: 'Work Location *',
         handoverTo: 'Handover Permit To Another User (Optional)',
-        handoverHint: 'If selected, an instant notification will be sent to the recipient to accept custody.',
-        noneSelf: '-- Keep in My Custody (No Handover) --',
+        handoverHint: 'Leave empty to keep permit under your custody',
         permitDesc: 'Work Description *',
         startDateLabel: 'Work Start Date *',
         endDateLabel: 'Work End Date *',
         issueBtn: 'Issue Permit',
         handoverTitle: 'Handover Permit Custody',
         hoRecipient: 'Select Recipient User *',
-        selectUser: '-- Select Authorized User --',
         hoNotes: 'Handover Notes / Site Condition',
         sendHandover: 'Send Handover Request',
         auditTitle: 'Permit Audit Log',
         notifTitle: 'Notifications & Alerts',
         markRead: 'Mark All Read',
+        searchPlaceholder: 'Search permit number, location, holder, description...',
         cancel: 'Cancel',
-        noPermits: 'No permits found matching your current filter.',
-        expiringSoonTag: 'Expiring within 48 hours',
+        noneSelf: '-- Keep Under My Custody --',
+        selectUser: '-- Select Recipient User --',
         expiredTag: 'EXPIRED - Renewal Required',
-        issuedBy: 'Issued By',
+        expiringSoonTag: 'Expiring within 48 hours',
         holder: 'Current Holder',
+        issuedBy: 'Issued By',
         pendingTo: 'Pending Handover To',
         startDate: 'Start Date',
         endDate: 'End Date',
@@ -1204,48 +1184,48 @@
         rejectBtn: 'Reject',
         reviewCloseBtn: 'Review Closure',
         handoverBtn: 'Handover',
-        renewBtn: 'Renew',
         closeBtn: 'Close',
+        renewBtn: 'Renew',
+        viewPhotosBtn: 'Closure Doc',
         editBtn: 'Edit',
+        auditBtn: 'Log',
         pdfBtn: 'PDF',
-        viewPhotosBtn: 'Photos',
-        auditBtn: 'Log'
+        noPermits: 'No work permits match the current filter.'
       },
       ar: {
-        brandTitle: 'نظام تصاريح العمل',
-        brandSub: 'بوابة التسليم والإغلاق',
+        brandTitle: 'نظام تصاريح العمل (PTW)',
+        brandSub: 'بوابة التسليم والتجديد والإغلاق',
         loginHeading: 'تسجيل الدخول للبوابة',
-        loginSub: 'أدخل اسم المستخدم وكلمة المرور المصرح بهما',
+        loginSub: 'أدخل اسم المستخدم وكلمة المرور للدخول',
         username: 'اسم المستخدم',
         password: 'كلمة المرور',
-        signIn: 'تسجيل الدخول',
+        signIn: 'دخول',
         sync: 'مزامنة',
         changePassBtn: 'كلمة المرور',
         logout: 'خروج',
-        changePassTitle: 'تغيير كلمة مرور الحساب',
+        changePassTitle: 'تغيير كلمة المرور',
         cpOldLabel: 'كلمة المرور الحالية *',
         cpNewLabel: 'كلمة المرور الجديدة *',
         cpConfirmLabel: 'تأكيد كلمة المرور الجديدة *',
         cpSaveBtn: 'تحديث كلمة المرور',
         myPermits: 'تصاريحي',
-        incomingHandovers: 'طلبات الاستلام الواردة',
+        incomingHandovers: 'طلبات التسليم الواردة',
         permitsRegistry: 'سجل التصاريح',
         allSitePermits: 'جميع تصاريح الموقع',
-        adminControl: 'إدارة النظام',
+        adminControl: 'لوحة المدير',
         newPermit: 'تصريح جديد',
-        activePermits: 'التصاريح النشطة',
-        expiringWithin2Days: 'Expiring Within 2 Days',
-        pendingHandovers: 'بانتظار الاستلام / الإغلاق',
+        activePermits: 'التصاريح الفعالة',
+        expiringWithin2Days: 'تنتهي خلال يومين',
+        pendingHandovers: 'بانتظار التسليم/الإغلاق',
         expiredPermits: 'التصاريح المنتهية',
         closedPermits: 'التصاريح المغلقة',
         totalVisible: 'إجمالي المعروض',
-        searchPlaceholder: 'ابحث برقم التصريح، الموقع، أو حامل التصريح...',
-        allLocations: 'جميع مواقع العمل',
+        allLocations: 'جميع المواقع',
         allTypes: 'جميع الأنواع',
         allStatuses: 'جميع الحالات',
-        statusActive: 'نشط',
-        statusExpiring: 'Expiring Within 2 Days',
-        statusExpired: 'منتهي',
+        statusActive: 'فعال',
+        statusExpiring: 'ينتهي قريباً',
+        statusExpired: 'منتهي وغير مغلق',
         statusPending: 'بانتظار التسليم',
         statusPendingClose: 'بانتظار موافقة الإغلاق',
         statusClosed: 'مغلق',
@@ -1253,40 +1233,41 @@
         permitNum: 'رقم التصريح *',
         permitType: 'نوع التصريح *',
         permitLoc: 'موقع العمل *',
-        handoverTo: 'تسليم التصريح إلى مستخدم آخر (اختياري)',
-        handoverHint: 'في حال الاختيار، سيصل إشعار فوري للمستلم لقبول استلام التصريح.',
-        noneSelf: '-- إبقاء التصريح بحوزتي (بدون تسليم) --',
+        handoverTo: 'تسليم التصريح لمستخدم آخر (اختياري)',
+        handoverHint: 'اتركه فارغاً لإبقاء التصريح بعهدتك',
         permitDesc: 'وصف العمل *',
         startDateLabel: 'تاريخ بدء العمل *',
         endDateLabel: 'تاريخ انتهاء العمل *',
         issueBtn: 'إصدار التصريح',
         handoverTitle: 'تسليم عهدة التصريح',
-        hoRecipient: 'اختر المستخدم المستلم *',
-        selectUser: '-- اختر مستخدماً مصرحاً --',
+        hoRecipient: 'اختر المستلم *',
         hoNotes: 'ملاحظات التسليم / حالة الموقع',
         sendHandover: 'إرسال طلب التسليم',
         auditTitle: 'سجل حركات التصريح',
         notifTitle: 'الإشعارات والتنبيهات',
         markRead: 'تحديد الكل كمقروء',
+        searchPlaceholder: 'بحث برقم التصريح، الموقع، الحامل، الوصف...',
         cancel: 'إلغاء',
-        noPermits: 'لا توجد تصاريح مطابقة للبحث الحالي.',
-        expiringSoonTag: 'ينتهي خلال أقل من 48 ساعة',
-        expiredTag: 'منتهي الصلاحية - يتطلب تجديد',
-        issuedBy: 'صادر بواسطة',
+        noneSelf: '-- إبقاء التصريح بعهدتي --',
+        selectUser: '-- اختر المستلم --',
+        expiredTag: 'منتهي الصلاحية - يتطلب تجديد أو إغلاق',
+        expiringSoonTag: 'سينتهي خلال أقل من 48 ساعة',
         holder: 'الحامل الحالي',
+        issuedBy: 'صادر بواسطة',
         pendingTo: 'بانتظار استلام',
-        startDate: 'تاريخ بدء العمل',
-        endDate: 'تاريخ انتهاء العمل',
+        startDate: 'تاريخ البدء',
+        endDate: 'تاريخ الانتهاء',
         acceptBtn: 'قبول',
         rejectBtn: 'رفض',
         reviewCloseBtn: 'مراجعة الإغلاق',
         handoverBtn: 'تسليم',
-        renewBtn: 'تجديد',
         closeBtn: 'إغلاق',
+        renewBtn: 'تجديد',
+        viewPhotosBtn: 'توثيق الإغلاق',
         editBtn: 'تعديل',
+        auditBtn: 'السجل',
         pdfBtn: 'PDF',
-        viewPhotosBtn: 'الصور',
-        auditBtn: 'السجل'
+        noPermits: 'لا توجد تصاريح مطابقة للبحث الحالي.'
       }
     };
 
@@ -2522,9 +2503,6 @@
         }]
       };
 
-      oldP.status = 'CLOSED';
-      oldP.closedAt = now;
-      oldP.closedBy = currentUser.fullName;
       oldP.renewedToPermitId = renewedPermit.id;
       oldP.renewedToPermitNumber = newPermitNumber;
       oldP.updatedAt = now;
@@ -2532,7 +2510,7 @@
       oldP.logs.unshift({
         ts: now,
         actor: currentUser.fullName,
-        action: `Renewed into new permit ${newPermitNumber} (${startDateStr} to ${endDateStr})`
+        action: `Renewed into new permit ${newPermitNumber} (${startDateStr} to ${endDateStr}) — Old permit remains open awaiting official closure`
       });
 
       permits.unshift(renewedPermit);
@@ -2542,7 +2520,7 @@
         toUserId: 'ADMIN_ALL',
         toRole: 'ADMIN',
         title: `Permit Renewed: ${oldP.permitNumber} → ${newPermitNumber}`,
-        body: `${currentUser.fullName} renewed expired permit ${oldP.permitNumber} into new permit ${newPermitNumber} at ${oldP.location} (${startDateStr} to ${endDateStr}).`,
+        body: `${currentUser.fullName} renewed permit ${oldP.permitNumber} into new permit ${newPermitNumber} at ${oldP.location} (${startDateStr} to ${endDateStr}). Old permit ${oldP.permitNumber} requires official closure.`,
         ts: now,
         read: false
       };
@@ -2552,7 +2530,7 @@
       closeModal('renew-permit-modal');
       if (activeTab === 'registry') renderRegistryView();
       else refreshAllUI();
-      showToast(`Renewed permit ${oldP.permitNumber} → New Permit ${newPermitNumber} created!`, 'success');
+      showToast(`Renewed into ${newPermitNumber}! Please close old permit ${oldP.permitNumber} with documentation.`, 'warn');
 
       await publishRecordToCloud('permit', oldP);
       await publishRecordToCloud('permit', renewedPermit);
@@ -3165,12 +3143,12 @@
       return rem > 0 && rem <= TWO_DAYS_MS;
     }
 
-    function selectKpiQuickFilter(filterKey) {
-      activeKpiQuickFilter = (activeKpiQuickFilter === filterKey && filterKey !== 'ALL') ? 'ALL' : filterKey;
-      currentPermitsPage = 1;
-      refreshAllUI();
-      const grid = document.getElementById('permits-grid');
-      if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    function isPermitExpiringWithin1Day(p, nowMs = Date.now()) {
+      if (!p || p.status === 'CLOSED') return false;
+      const endMs = p.validUntil || parseEndDateEndOfDayMs(p.endDate);
+      if (!endMs || isNaN(endMs)) return false;
+      const rem = endMs - nowMs;
+      return rem > 0 && rem <= ONE_DAY_MS;
     }
 
     function updateKpiCardsHighlight() {
@@ -3855,12 +3833,18 @@
       const now = Date.now();
       const allowEdit = canEditPermits(currentUser);
       const allowApproveClosure = canApproveClosure(currentUser);
+      const allowCoordinatorEarlyRenew = canEarlyRenewPermit(currentUser);
       grid.innerHTML = pageItems.map(p => {
         const isHolder = p.holderId === currentUser.id;
         const isRecipient = p.status === 'PENDING_HANDOVER' && p.pendingToId === currentUser.id;
         const canManage = sysAdmin || isHolder;
         const remMs = (p.validUntil || 0) - now;
         const isExpired = isPermitExpiredUnclosed(p, now);
+        const isExpiringWithin1Day = isPermitExpiringWithin1Day(p, now);
+        const canShowRenewBtn = (p.status !== 'CLOSED') && (
+          (isExpired && canManage) ||
+          ((isExpired || isExpiringWithin1Day) && allowCoordinatorEarlyRenew)
+        );
         const isExpiringSoon = p.status !== 'CLOSED' && remMs > 0 && remMs <= TWO_DAYS_MS;
         const hasPhotos = Boolean(p.closureFirstPhoto || p.closureLastPhoto || p.paperPermitPhoto);
         const topStatusBadge = isExpired
@@ -3904,9 +3888,9 @@
               ` : ''}
 
               ${p.renewedToPermitNumber ? `
-                <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-extrabold flex items-center gap-1.5">
-                  <span>🔁</span>
-                  <span>Renewed into New Permit: ${escapeHtml(p.renewedToPermitNumber)}</span>
+                <div class="px-3 py-2 rounded-xl bg-amber-50 border-2 border-amber-400 text-amber-950 text-[11px] font-extrabold space-y-0.5">
+                  <div>🔁 Renewed to new permit: <span class="underline">${escapeHtml(p.renewedToPermitNumber)}</span></div>
+                  ${p.status !== 'CLOSED' ? `<div class="text-red-700">⚠️ Please close this old permit and attach closure documentation!</div>` : ''}
                 </div>
               ` : ''}
 
@@ -3966,8 +3950,11 @@
               ${(p.status === 'ACTIVE' || p.status === 'PENDING_HANDOVER') && canManage ? `
                 <button type="button" onclick="openHandoverModal('${p.id}')" class="py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">⇄ ${escapeHtml(t.handoverBtn)}</button>
                 ${p.status === 'PENDING_HANDOVER' && p.pendingToId ? `<button type="button" onclick="resendHandoverWhatsApp('${p.id}')" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">📲 WA Notify</button>` : ''}
-                ${isExpired ? `<button type="button" onclick="renewPermit('${p.id}')" class="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">↻ ${escapeHtml(t.renewBtn)}</button>` : ''}
                 <button type="button" onclick="openClosureRequestModal('${p.id}')" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">🔒 ${escapeHtml(t.closeBtn)}</button>
+              ` : ''}
+
+              ${canShowRenewBtn ? `
+                <button type="button" onclick="renewPermit('${p.id}')" class="py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow-sm">↻ ${escapeHtml(t.renewBtn)}</button>
               ` : ''}
 
               ${hasPhotos && !(p.status === 'PENDING_CLOSURE' && allowApproveClosure) ? `
