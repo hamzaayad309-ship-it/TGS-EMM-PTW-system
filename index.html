@@ -940,20 +940,25 @@
   <!-- ======================================================================= -->
   <!-- MODAL 13: RENEW EXPIRED PERMIT (NEW PERMIT NUMBER & DATES)              -->
   <!-- ======================================================================= -->
-  <div id="renew-permit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+  <div id="renew-permit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200 my-auto">
       <div class="px-6 py-4 bg-blue-900 text-white flex items-center justify-between">
-        <h3 class="font-bold text-base">↻ Renew Expired Work Permit</h3>
+        <h3 class="font-bold text-base">↻ Renew Work Permit</h3>
         <button type="button" onclick="closeModal('renew-permit-modal')" class="text-blue-200 hover:text-white text-xl font-bold">&times;</button>
       </div>
-      <form onsubmit="handleConfirmRenewPermit(event)" class="p-6 space-y-4 text-xs">
+      <form onsubmit="handleConfirmRenewPermit(event)" class="p-6 space-y-4 text-xs max-h-[85vh] overflow-y-auto">
         <input type="hidden" id="renew-old-permit-id" />
         <div class="p-3 rounded-xl bg-red-50 border border-red-200 font-bold text-red-900">
-          Expired Permit: <span id="renew-old-permit-label"></span>
+          Permit Details: <span id="renew-old-permit-label"></span>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">New Renewed Permit Number *</label>
-          <input id="renew-new-permit-number" type="text" required placeholder="e.g. PTW-2026-002-R1"
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-bold text-slate-700">New Renewed Permit Number *</label>
+            <span class="px-2 py-0.5 rounded-lg bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-[11px]">
+              Old Permit No.: <span id="renew-old-permit-number-display">-</span>
+            </span>
+          </div>
+          <input id="renew-new-permit-number" type="text" required placeholder="Enter new permit number..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold outline-none focus:border-blue-500" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -968,6 +973,66 @@
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold outline-none focus:border-blue-500" />
           </div>
         </div>
+
+        <!-- SUPPORTING CERTIFICATES COLLAPSIBLE FIELD FOR RENEWAL -->
+        <div class="rounded-2xl border border-slate-300 bg-slate-50 overflow-hidden">
+          <button type="button" onclick="toggleRenewSupportingCertificatesPanel()"
+            class="w-full px-3.5 py-2.5 flex items-center justify-between text-left font-extrabold text-slate-800 hover:bg-slate-100 transition cursor-pointer">
+            <span class="flex items-center gap-2">
+              <span>📑 Supporting Certificates</span>
+              <span id="renew-sup-cert-selected-badge" class="hidden px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold">0</span>
+            </span>
+            <span id="renew-sup-cert-arrow" class="text-slate-500 text-xs">▼</span>
+          </button>
+
+          <div id="renew-supporting-certificates-panel" class="hidden p-3.5 border-t border-slate-200 bg-white space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                <input id="renew-sup-chk-elec" type="checkbox" value="Electrical isolation" onchange="toggleRenewSupCertInput('elec')" class="w-4 h-4 accent-indigo-600" />
+                <span>Electrical isolation</span>
+              </label>
+              <input id="renew-sup-num-elec" type="text" disabled placeholder="Cert. No."
+                class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400" />
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                <input id="renew-sup-chk-mech" type="checkbox" value="Mechanical isolation" onchange="toggleRenewSupCertInput('mech')" class="w-4 h-4 accent-indigo-600" />
+                <span>Mechanical isolation</span>
+              </label>
+              <input id="renew-sup-num-mech" type="text" disabled placeholder="Cert. No."
+                class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400" />
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                <input id="renew-sup-chk-conf" type="checkbox" value="Confined spaces" onchange="toggleRenewSupCertInput('conf')" class="w-4 h-4 accent-indigo-600" />
+                <span>Confined spaces</span>
+              </label>
+              <input id="renew-sup-num-conf" type="text" disabled placeholder="Cert. No."
+                class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400" />
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                <input id="renew-sup-chk-scaf" type="checkbox" value="Scaffolding" onchange="toggleRenewSupCertInput('scaf')" class="w-4 h-4 accent-indigo-600" />
+                <span>Scaffolding</span>
+              </label>
+              <input id="renew-sup-num-scaf" type="text" disabled placeholder="Cert. No."
+                class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400" />
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                <input id="renew-sup-chk-rad" type="checkbox" value="Radiographic" onchange="toggleRenewSupCertInput('rad')" class="w-4 h-4 accent-indigo-600" />
+                <span>Radiographic</span>
+              </label>
+              <input id="renew-sup-num-rad" type="text" disabled placeholder="Cert. No."
+                class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400" />
+            </div>
+          </div>
+        </div>
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('renew-permit-modal')" class="lbl-cancel px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancel</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold shadow">
@@ -2448,11 +2513,82 @@
       const toStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
       document.getElementById('renew-old-permit-id').value = p.id;
-      document.getElementById('renew-old-permit-label').textContent = `${p.permitNumber} (${p.type}) — ${p.location}`;
-      document.getElementById('renew-new-permit-number').value = `${p.permitNumber}-R1`;
+      document.getElementById('renew-old-permit-label').textContent = `${p.type} — ${p.location}`;
+      document.getElementById('renew-old-permit-number-display').textContent = p.permitNumber || '-';
+      document.getElementById('renew-new-permit-number').value = '';
       document.getElementById('renew-new-start-date').value = toStr(today);
       document.getElementById('renew-new-end-date').value = toStr(nextWeek);
+      populateRenewSupportingCertificatesForm(p.supportingCertificates || []);
       openModal('renew-permit-modal');
+    }
+
+    function toggleRenewSupportingCertificatesPanel() {
+      const panel = document.getElementById('renew-supporting-certificates-panel');
+      const arrow = document.getElementById('renew-sup-cert-arrow');
+      if (!panel) return;
+      const willOpen = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !willOpen);
+      if (arrow) arrow.textContent = willOpen ? '▲' : '▼';
+    }
+
+    function toggleRenewSupCertInput(key) {
+      const chk = document.getElementById(`renew-sup-chk-${key}`);
+      const inp = document.getElementById(`renew-sup-num-${key}`);
+      if (!chk || !inp) return;
+      inp.disabled = !chk.checked;
+      if (chk.checked) {
+        inp.focus();
+      } else {
+        inp.value = '';
+      }
+      updateRenewSupportingCertsBadge();
+    }
+
+    function updateRenewSupportingCertsBadge() {
+      const count = SUPPORTING_CERT_KEYS.filter(k => document.getElementById(`renew-sup-chk-${k}`)?.checked).length;
+      const badge = document.getElementById('renew-sup-cert-selected-badge');
+      if (!badge) return;
+      badge.textContent = count;
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    function populateRenewSupportingCertificatesForm(existingCerts = []) {
+      const list = Array.isArray(existingCerts) ? existingCerts : [];
+      SUPPORTING_CERT_KEYS.forEach(k => {
+        const chk = document.getElementById(`renew-sup-chk-${k}`);
+        const inp = document.getElementById(`renew-sup-num-${k}`);
+        if (!chk || !inp) return;
+        const matched = list.find(c => (c.type || '').toLowerCase() === (chk.value || '').toLowerCase());
+        if (matched) {
+          chk.checked = true;
+          inp.disabled = false;
+          inp.value = matched.number || '';
+        } else {
+          chk.checked = false;
+          inp.disabled = true;
+          inp.value = '';
+        }
+      });
+      const panel = document.getElementById('renew-supporting-certificates-panel');
+      const arrow = document.getElementById('renew-sup-cert-arrow');
+      if (panel) panel.classList.toggle('hidden', list.length === 0);
+      if (arrow) arrow.textContent = list.length > 0 ? '▲' : '▼';
+      updateRenewSupportingCertsBadge();
+    }
+
+    function collectRenewSupportingCertificates() {
+      const selected = [];
+      for (const k of SUPPORTING_CERT_KEYS) {
+        const chk = document.getElementById(`renew-sup-chk-${k}`);
+        const inp = document.getElementById(`renew-sup-num-${k}`);
+        if (chk && chk.checked) {
+          selected.push({
+            type: chk.value,
+            number: (inp?.value || '').trim()
+          });
+        }
+      }
+      return selected;
     }
 
     async function handleConfirmRenewPermit(e) {
@@ -2465,7 +2601,14 @@
       const newPermitNumber = document.getElementById('renew-new-permit-number').value.trim();
       const startDateStr = document.getElementById('renew-new-start-date').value;
       const endDateStr = document.getElementById('renew-new-end-date').value;
+      const supportingCertificates = collectRenewSupportingCertificates();
       if (!newPermitNumber || !startDateStr || !endDateStr) return;
+
+      const missingCertNum = supportingCertificates.find(c => !c.number);
+      if (missingCertNum) {
+        showToast(`Please enter the certificate number for ${missingCertNum.type}.`, 'error');
+        return;
+      }
 
       if (endDateStr < startDateStr) {
         showToast('New end date cannot be earlier than start date.', 'error');
@@ -2474,13 +2617,17 @@
 
       const validUntilMs = parseEndDateEndOfDayMs(endDateStr);
       const now = Date.now();
+      const certSummaryText = supportingCertificates.length
+        ? ` | Supporting Certs: ${supportingCertificates.map(c => `${c.type} (${c.number})`).join(', ')}`
+        : '';
+
       const renewedPermit = {
         id: 'ptw_' + now + '_' + Math.random().toString(36).slice(2, 6),
         permitNumber: newPermitNumber,
         type: oldP.type,
         location: oldP.location,
         description: oldP.description,
-        supportingCertificates: oldP.supportingCertificates || [],
+        supportingCertificates,
         status: 'ACTIVE',
         issuedById: currentUser.id,
         issuedByName: currentUser.fullName,
@@ -2499,7 +2646,7 @@
         logs: [{
           ts: now,
           actor: currentUser.fullName,
-          action: `Issued renewed permit ${newPermitNumber} from expired permit ${oldP.permitNumber} (${startDateStr} to ${endDateStr})`
+          action: `Issued renewed permit ${newPermitNumber} from permit ${oldP.permitNumber} (${startDateStr} to ${endDateStr})${certSummaryText}`
         }]
       };
 
@@ -3841,6 +3988,8 @@
         const remMs = (p.validUntil || 0) - now;
         const isExpired = isPermitExpiredUnclosed(p, now);
         const isExpiringWithin1Day = isPermitExpiringWithin1Day(p, now);
+        const childRenewalPermit = permits.find(x => x.renewedFromPermitId === p.id || (x.renewedFromPermitNumber && x.renewedFromPermitNumber === p.permitNumber));
+        const renewedToNum = p.renewedToPermitNumber || (childRenewalPermit ? childRenewalPermit.permitNumber : '');
         const canShowRenewBtn = (p.status !== 'CLOSED') && (
           (isExpired && canManage) ||
           ((isExpired || isExpiringWithin1Day) && allowCoordinatorEarlyRenew)
@@ -3887,9 +4036,9 @@
                 </div>
               ` : ''}
 
-              ${p.renewedToPermitNumber ? `
+              ${renewedToNum ? `
                 <div class="px-3 py-2 rounded-xl bg-amber-50 border-2 border-amber-400 text-amber-950 text-[11px] font-extrabold space-y-0.5">
-                  <div>🔁 Renewed to new permit: <span class="underline">${escapeHtml(p.renewedToPermitNumber)}</span></div>
+                  <div>🔁 Renewed to new permit: <span class="underline">${escapeHtml(renewedToNum)}</span></div>
                   ${p.status !== 'CLOSED' ? `<div class="text-red-700">⚠️ Please close this old permit and attach closure documentation!</div>` : ''}
                 </div>
               ` : ''}
