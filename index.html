@@ -1125,7 +1125,12 @@
 
     function canViewAllPermits(user = currentUser) {
       if (!user) return false;
-      return isSystemAdmin(user) || user.role === 'ADMIN';
+      return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
+    }
+
+    function canApproveClosure(user = currentUser) {
+      if (!user) return false;
+      return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
     }
 
     const I18N = {
@@ -2657,7 +2662,7 @@
       if (!p) return;
       const body = document.getElementById('closure-review-body');
       const photo = p.closureFirstPhoto || p.closureLastPhoto;
-      const sysAdmin = isSystemAdmin(currentUser);
+      const allowApproveClosure = canApproveClosure(currentUser);
 
       body.innerHTML = `
         <div class="p-3 rounded-xl bg-slate-100 font-bold text-slate-900">
@@ -2670,7 +2675,7 @@
               <img src="${photo}" alt="Closure Record" class="w-full max-h-80 object-contain rounded-2xl border border-slate-300 bg-slate-50" />
             </div>`
           : '<p class="text-slate-400">No closure documentation image attached.</p>'}
-        ${(p.status === 'PENDING_CLOSURE' && sysAdmin) ? `
+        ${(p.status === 'PENDING_CLOSURE' && allowApproveClosure) ? `
           <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
             <button type="button" onclick="decidePermitClosure('${p.id}', false)" class="px-4 py-2.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 font-extrabold">✖ Reject Closure</button>
             <button type="button" onclick="decidePermitClosure('${p.id}', true)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow">✅ Approve &amp; Close Permit</button>
@@ -2681,7 +2686,10 @@
     }
 
     async function decidePermitClosure(permitId, approve) {
-      if (!isSystemAdmin(currentUser)) return;
+      if (!canApproveClosure(currentUser)) {
+        showToast('Permission Denied: Only System Administrator or TGS EMM PTW Coordinator can approve/reject closures.', 'error');
+        return;
+      }
       const p = permits.find(x => x.id === permitId);
       if (!p) return;
 
@@ -2706,7 +2714,7 @@
         toUserId: p.holderId || 'ADMIN_ALL',
         toRole: 'USER',
         title: approve ? `Permit Closure Approved: ${p.permitNumber}` : `Permit Closure Rejected: ${p.permitNumber}`,
-        body: `System Administrator ${approve ? 'approved and closed' : 'rejected closure of'} permit ${p.permitNumber}.`,
+        body: `${currentUser.fullName} ${approve ? 'approved and closed' : 'rejected closure of'} permit ${p.permitNumber}.`,
         ts: now,
         read: false
       };
@@ -3846,6 +3854,7 @@
 
       const now = Date.now();
       const allowEdit = canEditPermits(currentUser);
+      const allowApproveClosure = canApproveClosure(currentUser);
       grid.innerHTML = pageItems.map(p => {
         const isHolder = p.holderId === currentUser.id;
         const isRecipient = p.status === 'PENDING_HANDOVER' && p.pendingToId === currentUser.id;
@@ -3950,7 +3959,7 @@
                 <button type="button" onclick="respondToHandover('${p.id}', false)" class="py-2 px-3 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-extrabold">✖ ${escapeHtml(t.rejectBtn)}</button>
               ` : ''}
 
-              ${p.status === 'PENDING_CLOSURE' && sysAdmin ? `
+              ${p.status === 'PENDING_CLOSURE' && allowApproveClosure ? `
                 <button type="button" onclick="openClosureReviewModal('${p.id}')" class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold">🖼️ ${escapeHtml(t.reviewCloseBtn)}</button>
               ` : ''}
 
@@ -3961,7 +3970,7 @@
                 <button type="button" onclick="openClosureRequestModal('${p.id}')" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">🔒 ${escapeHtml(t.closeBtn)}</button>
               ` : ''}
 
-              ${hasPhotos && !(p.status === 'PENDING_CLOSURE' && sysAdmin) ? `
+              ${hasPhotos && !(p.status === 'PENDING_CLOSURE' && allowApproveClosure) ? `
                 <button type="button" onclick="openClosureReviewModal('${p.id}')" class="py-2 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">🖼️ ${escapeHtml(t.viewPhotosBtn)}</button>
               ` : ''}
 
