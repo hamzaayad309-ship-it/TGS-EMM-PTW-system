@@ -1639,13 +1639,19 @@
       const idx = notifications.findIndex(x => x.id === n.id);
       if (idx === -1) {
         notifications.unshift(n);
+        notifications.sort((a, b) => (b.ts || 0) - (a.ts || 0));
         return true;
       }
+      let updated = false;
       if (n.read && !notifications[idx].read) {
         notifications[idx].read = true;
-        return true;
+        updated = true;
       }
-      return false;
+      if ((n.updatedAt || 0) > (notifications[idx].updatedAt || 0)) {
+        notifications[idx] = { ...notifications[idx], ...n };
+        updated = true;
+      }
+      return updated;
     }
 
     function applyRemoteSnapshot(snap) {
@@ -1825,6 +1831,9 @@
               const remoteUserIds = (fbData && fbData.users && typeof fbData.users === 'object')
                 ? Object.keys(fbData.users)
                 : [];
+              const remoteNotifIds = (fbData && fbData.notifications && typeof fbData.notifications === 'object')
+                ? Object.keys(fbData.notifications)
+                : [];
 
               if (fbData) {
                 if (fbData.deletions) applyRemoteSnapshot(fbData.deletions);
@@ -1839,6 +1848,11 @@
               for (const localU of users) {
                 if (!deletedUserIds.includes(localU.id) && !remoteUserIds.includes(localU.id)) {
                   await publishRecordToCloud('user', localU);
+                }
+              }
+              for (const localN of notifications.slice(0, 120)) {
+                if (localN && localN.id && !remoteNotifIds.includes(localN.id)) {
+                  await publishRecordToCloud('notif', localN);
                 }
               }
             }
@@ -3948,9 +3962,7 @@
         incBadge.classList.toggle('hidden', incomingList.length === 0);
       }
 
-      const myNotifs = notifications.filter(n =>
-        n.toUserId === currentUser.id || (anyAdmin && n.toUserId === 'ADMIN_ALL')
-      );
+      const myNotifs = getMatchedNotificationsForUser(currentUser);
       const unreadCount = myNotifs.filter(n => !n.read).length;
       const nBadge = document.getElementById('notif-badge');
       if (nBadge) {
@@ -4230,40 +4242,6 @@
       if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function openNotificationsModal() {
-      if (!currentUser) return;
-      const anyAdmin = isAnyAdminAccount(currentUser);
-      const list = notifications.filter(n =>
-        n.toUserId === currentUser.id || (anyAdmin && n.toUserId === 'ADMIN_ALL')
-      );
-      const box = document.getElementById('notifications-list');
-      box.innerHTML = list.length
-        ? list.map(n => `
-            <div dir="ltr" class="text-left p-3.5 rounded-2xl border ${n.read ? 'bg-slate-50 border-slate-200' : 'bg-amber-50 border-amber-300'}">
-              <div class="flex items-center justify-between text-[11px] text-slate-500 font-bold mb-1">
-                <span>${escapeHtml(n.title)}</span>
-                <span>${formatDateTime(n.ts)}</span>
-              </div>
-              <p class="text-slate-800 font-medium">${escapeHtml(n.body)}</p>
-            </div>
-          `).join('')
-        : '<p class="text-slate-400 text-center py-6">No notifications yet.</p>';
-      openModal('notifications-modal');
-    }
-
-    function markAllNotificationsRead() {
-      if (!currentUser) return;
-      const anyAdmin = isAnyAdminAccount(currentUser);
-      notifications.forEach(n => {
-        if (n.toUserId === currentUser.id || (anyAdmin && n.toUserId === 'ADMIN_ALL')) {
-          n.read = true;
-        }
-      });
-      saveLocalState();
-      refreshAllUI();
-      openNotificationsModal();
-    }
-
     // =========================================================================
     // 9. SYSTEM ADMINISTRATOR MASTER PANEL & CLOUD SETUP
     // =========================================================================
@@ -4430,18 +4408,10 @@
       const encodedUser = btoa(unescape(encodeURIComponent(JSON.stringify(u))));
       const fbBase = getCustomFirebaseBase();
       const fbQuery = fbBase ? `&fb=${encodeURIComponent(btoa(unescape(encodeURIComponent(fbBase))))}` : '';
-      const directUrl = `${window.location.origin}${window.location.pathname}?u=${encodeURIComponent(encodedUser)}${fbQuery}`;
-
-      const msg = [
-        `PTW System Login Access:`,
-        `Name: ${u.fullName}`,
-        `Username: ${u.username}`,
-        `Password: ${u.password}`,
-        `Direct Link: ${directUrl}`
-      ].join('\n');
-
+      const loginLink = `${window.location.origin}${window.location.pathname}?u=${encodeURIComponent(encodedUser)}${fbQuery}`;
+      const msg = `PTW Portal Login:\nName: ${u.fullName}\nUsername: ${u.username}\nPassword: ${u.password}\nLink: ${loginLink}`;
       copyTextFallback(msg);
-      showToast(`Direct access link & credentials copied for ${u.username}!`, 'success');
+      showToast(`Login link & credentials copied for ${u.username}!`, 'success');
     }
 
     function copyPortalLink() {
@@ -4449,37 +4419,34 @@
       const fbQuery = fbBase ? `?fb=${encodeURIComponent(btoa(unescape(encodeURIComponent(fbBase))))}` : '';
       const url = `${window.location.origin}${window.location.pathname}${fbQuery}`;
       copyTextFallback(url);
-      showToast('Portal URL copied to clipboard!', 'success');
+      showToast('Portal link copied to clipboard!', 'success');
     }
 
     function openCloudSetupModal() {
-      document.getElementById('cloud-fb-url-input').value = getCustomFirebaseBase();
+      if (!isSystemAdmin(currentUser)) return;
+      const inp = document.getElementById('cloud-fb-url-input');
+      if (inp) inp.value = getCustomFirebaseBase();
       openModal('cloud-setup-modal');
     }
 
     async function handleSaveCloudUrl(e) {
       e.preventDefault();
-      const url = document.getElementById('cloud-fb-url-input').value.trim().replace(/\/+$/, '');
-      if (!url.startsWith('https://')) {
-        showToast('Please enter a valid https:// Firebase Realtime Database URL', 'error');
+      if (!isSystemAdmin(currentUser)) return;
+      const raw = (document.getElementById('cloud-fb-url-input')?.value || '').trim().replace(/\/+$/, '');
+      if (!raw.startsWith('https://')) {
+        showToast('Please enter a valid HTTPS Firebase URL.', 'error');
         return;
       }
-      localStorage.setItem(FIREBASE_CFG_KEY, url);
-      resolvedFirebaseUrl = url;
+      localStorage.setItem(FIREBASE_CFG_KEY, raw);
+      resolvedFirebaseUrl = raw;
       closeModal('cloud-setup-modal');
-      showToast('Cloud URL saved! Syncing now...', 'success');
-
-      for (const u of users) await publishRecordToCloud('user', u);
-      for (const p of permits) await publishRecordToCloud('permit', p);
       await fetchLatestCloudState(true);
     }
 
     function exportFullSystemBackup() {
       if (!isSystemAdmin(currentUser)) return;
-      const backupPayload = {
-        app: 'PTW-System-Backup',
+      const payload = {
         exportedAt: new Date().toISOString(),
-        exportedBy: currentUser.fullName || currentUser.username,
         users,
         permits,
         notifications,
@@ -4487,25 +4454,100 @@
         deletedUserIds,
         deletedUsernames
       };
-      const jsonStr = JSON.stringify(backupPayload, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `PTW_Full_Backup_${formatDateOnly(Date.now())}.json`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `PTW_System_Backup_${formatDateOnly(Date.now())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
       URL.revokeObjectURL(url);
-      showToast('Full system backup (.json) downloaded!', 'success');
+      showToast('Full JSON system backup downloaded!', 'success');
     }
 
     function triggerRestoreSystemBackup() {
       if (!isSystemAdmin(currentUser)) return;
-      const input = document.getElementById('restore-backup-input');
-      if (input) {
-        input.value = '';
-        input.click();
+      const inp = document.getElementById('restore-backup-input');
+      if (inp) inp.click();
+    }
+
+    function getMatchedNotificationsForUser(user = currentUser) {
+      if (!user) return [];
+      const anyAdmin = isAnyAdminAccount(user);
+      const uId = String(user.id || '').trim();
+      const uNameLow = String(user.username || '').trim().toLowerCase();
+
+      const seenSignatures = new Set();
+      return notifications
+        .filter(n => {
+          if (!n) return false;
+          const targetId = String(n.toUserId || '').trim();
+          const targetUserLow = String(n.toUsername || '').trim().toLowerCase();
+          const isMatch =
+            targetId === uId ||
+            (uNameLow && targetUserLow === uNameLow) ||
+            (anyAdmin && targetId === 'ADMIN_ALL');
+          if (!isMatch) return false;
+
+          // Deduplicate identical expiry alerts across devices
+          const sig = `${n.title || ''}|${n.body || ''}`;
+          if (seenSignatures.has(sig)) return false;
+          seenSignatures.add(sig);
+          return true;
+        })
+        .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    }
+
+    function openNotificationsModal() {
+      if (!currentUser) return;
+      const list = getMatchedNotificationsForUser(currentUser);
+      const box = document.getElementById('notifications-list');
+      box.innerHTML = list.length
+        ? list.map(n => `
+            <div dir="ltr" class="text-left p-3.5 rounded-2xl border ${n.read ? 'bg-slate-50 border-slate-200' : 'bg-amber-50 border-amber-300'}">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 font-bold mb-1">
+                <span>${escapeHtml(n.title)}</span>
+                <span>${formatDateTime(n.ts)}</span>
+              </div>
+              <p class="text-slate-800 font-medium">${escapeHtml(n.body)}</p>
+            </div>
+          `).join('')
+        : '<p class="text-slate-400 text-center py-6">No notifications yet.</p>';
+      openModal('notifications-modal');
+    }
+
+    async function markAllNotificationsRead() {
+      if (!currentUser) return;
+      const anyAdmin = isAnyAdminAccount(currentUser);
+      const uId = String(currentUser.id || '').trim();
+      const uNameLow = String(currentUser.username || '').trim().toLowerCase();
+      const now = Date.now();
+      const updatedNotifs = [];
+
+      notifications.forEach(n => {
+        if (!n) return;
+        const targetId = String(n.toUserId || '').trim();
+        const targetUserLow = String(n.toUsername || '').trim().toLowerCase();
+        if (
+          targetId === uId ||
+          (uNameLow && targetUserLow === uNameLow) ||
+          (anyAdmin && targetId === 'ADMIN_ALL')
+        ) {
+          if (!n.read) {
+            n.read = true;
+            n.updatedAt = now;
+            updatedNotifs.push(n);
+          }
+        }
+      });
+
+      saveLocalState();
+      refreshAllUI();
+      openNotificationsModal();
+
+      for (const n of updatedNotifs) {
+        await publishRecordToCloud('notif', n);
       }
     }
 
@@ -4668,8 +4710,12 @@
 
     async function checkExpiringPermitsNotifications() {
       const now = Date.now();
-      const todayKey = formatDateOnly(now);
+      // Use deterministic UTC+3 (Iraq) date key so all devices generate identical notification IDs
+      const iraqDateObj = new Date(now + 3 * 3600 * 1000);
+      const pad = n => String(n).padStart(2, '0');
+      const todayKey = `${iraqDateObj.getUTCFullYear()}-${pad(iraqDateObj.getUTCMonth() + 1)}-${pad(iraqDateObj.getUTCDate())}`;
       let added = false;
+      const newCloudNotifs = [];
 
       // Collect all admin / coordinator accounts so every admin receives a dedicated notification
       const allAdminUsers = users.filter(u => u.active !== false && isAnyAdminAccount(u));
@@ -4688,67 +4734,55 @@
 
         // 1. Notification for the Current Holder (المستخدم الذي معه التصريح)
         if (p.holderId) {
+          const holderUserObj = users.find(u => u.id === p.holderId);
           const holderNotifId = `ntf_exp_holder_${p.id}_${p.holderId}_${todayKey}`;
           if (!notifications.some(x => x.id === holderNotifId)) {
             const nHolder = {
               id: holderNotifId,
               toUserId: p.holderId,
+              toUsername: holderUserObj ? holderUserObj.username : '',
               toRole: 'USER',
               title: `⏰ Expiring Within 2 Days / ينتهي خلال يومين: ${p.permitNumber}`,
               body: `Permit ${p.permitNumber} (${p.type}) at ${p.location} expires ${daysRemainingText} (End Date: ${endDateStr}). Please renew or close it.`,
               ts: now,
+              updatedAt: now,
               read: false
             };
             notifications.unshift(nHolder);
-            publishRecordToCloud('notif', nHolder);
+            newCloudNotifs.push(nHolder);
             added = true;
             permitMarked = true;
           }
         }
 
-        // 2. Notification for EVERY Admin & TGS EMM PTW Coordinator account individually + ADMIN_ALL broadcast
+        // 2. Notification for EVERY Admin & TGS EMM PTW Coordinator account individually
         for (const adm of allAdminUsers) {
-          if (adm.id === p.holderId) continue; // Already received holder notification above
+          if (adm.id === p.holderId) continue;
           const admNotifId = `ntf_exp_adm_${p.id}_${adm.id}_${todayKey}`;
           if (!notifications.some(x => x.id === admNotifId)) {
             const nAdm = {
               id: admNotifId,
               toUserId: adm.id,
+              toUsername: adm.username || '',
               toRole: 'ADMIN',
               title: `⏰ Coordinator Alert — Expiring Soon (${p.permitNumber})`,
               body: `Permit ${p.permitNumber} (${p.type}) at ${p.location} held by ${holderName} expires ${daysRemainingText}.`,
               ts: now,
+              updatedAt: now,
               read: false
             };
             notifications.unshift(nAdm);
-            publishRecordToCloud('notif', nAdm);
+            newCloudNotifs.push(nAdm);
             added = true;
             permitMarked = true;
           }
-        }
-
-        const broadcastAdminNotifId = `ntf_exp_admin_all_${p.id}_${todayKey}`;
-        if (!notifications.some(x => x.id === broadcastAdminNotifId)) {
-          const nAdminBroadcast = {
-            id: broadcastAdminNotifId,
-            toUserId: 'ADMIN_ALL',
-            toRole: 'ADMIN',
-            title: `⏰ Permit Expiring Soon (${p.permitNumber})`,
-            body: `Permit ${p.permitNumber} (${p.type}) at ${p.location} held by ${holderName} expires ${daysRemainingText}.`,
-            ts: now,
-            read: false
-          };
-          notifications.unshift(nAdminBroadcast);
-          publishRecordToCloud('notif', nAdminBroadcast);
-          added = true;
-          permitMarked = true;
         }
 
         if (permitMarked && p._expiringNotifiedDate !== todayKey) {
           p._expiringNotifiedDate = todayKey;
           p._expiringNotified = true;
           p.updatedAt = now;
-          publishRecordToCloud('permit', p);
+          await publishRecordToCloud('permit', p);
 
           if (currentUser && (p.holderId === currentUser.id || isAnyAdminAccount(currentUser))) {
             showToast(
@@ -4760,7 +4794,11 @@
       }
 
       if (added) {
+        notifications.sort((a, b) => (b.ts || 0) - (a.ts || 0));
         saveLocalState();
+        for (const n of newCloudNotifs) {
+          await publishRecordToCloud('notif', n);
+        }
         if (currentUser) refreshAllUI();
       }
     }
