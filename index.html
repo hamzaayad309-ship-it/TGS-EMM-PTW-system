@@ -3865,12 +3865,12 @@
       const anyAdmin = isAnyAdminAccount(currentUser);
       const alertPermitsForMe = permits
         .filter(p => {
-          if (!needsExpiryAlert(p, now)) return false;
+          if (!isPermitExpiringWithin2Days(p, now)) return false;
           return anyAdmin || p.holderId === currentUser.id;
         })
         .sort((a, b) => {
-          const aEnd = a.validUntil || parseEndDateEndOfDayMs(a.endDate) || 0;
-          const bEnd = b.validUntil || parseEndDateEndOfDayMs(b.endDate) || 0;
+          const aEnd = getPermitEndOfDayMs(a) || 0;
+          const bEnd = getPermitEndOfDayMs(b) || 0;
           return aEnd - bEnd;
         });
 
@@ -3882,23 +3882,20 @@
 
       if (titleEl) {
         titleEl.textContent = currentLang === 'ar'
-          ? `⚠️ تنبيه هام (${alertPermitsForMe.length}): تصاريح عمل منتهية أو ستنتهي خلال أقل من يومين`
-          : `⚠️ Important Alert (${alertPermitsForMe.length}): Work Permits Expired or Expiring Within 2 Days`;
+          ? `⚠️ تنبيه هام (${alertPermitsForMe.length}): تصاريح عمل ستنتهي خلال يومين`
+          : `⚠️ Important Alert (${alertPermitsForMe.length}): Work Permits Expiring Within 2 Days`;
       }
       if (subEl) {
         subEl.textContent = currentLang === 'ar'
-          ? 'يرجى تجديد التصريح أو إغلاقه فوراً:'
-          : 'Please renew or close these permits immediately:';
+          ? 'يرجى تجديد التصريح أو إغلاقه قبل انتهاء صلاحيته:'
+          : 'Please renew or close these permits before they expire:';
       }
 
       listEl.innerHTML = alertPermitsForMe.map(p => {
         const daysDiff = getPermitCalendarDaysDiff(p, now);
-        const isAlreadyExpired = daysDiff < 0;
         const endDateStr = formatDateOnly(p.endDate || p.validUntil);
         let timeBadgeHtml = '';
-        if (isAlreadyExpired) {
-          timeBadgeHtml = `<span class="text-red-700 font-extrabold">🚨 EXPIRED / منتهي الصلاحية (${endDateStr})</span>`;
-        } else if (daysDiff === 0) {
+        if (daysDiff === 0) {
           timeBadgeHtml = `<span class="text-red-700 font-extrabold">⏳ ينتهي اليوم الساعة 12:00 منتصف الليل (${endDateStr})</span>`;
         } else if (daysDiff === 1) {
           timeBadgeHtml = `<span class="text-amber-800 font-bold">⏳ ينتهي غداً الساعة 12:00 منتصف الليل (${endDateStr} — متبقي 1 يوم)</span>`;
@@ -3906,7 +3903,7 @@
           timeBadgeHtml = `<span class="text-amber-800 font-bold">⏳ ينتهي بتاريخ: ${endDateStr} الساعة 12:00 منتصف الليل (متبقي ${daysDiff} يوم)</span>`;
         }
         return `
-          <div class="p-3 rounded-xl bg-white border ${isAlreadyExpired ? 'border-red-400' : 'border-orange-300'} shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="p-3 rounded-xl bg-white border border-orange-300 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="space-y-0.5">
               <div class="text-xs sm:text-sm font-extrabold text-slate-900">
                 🚨 ${escapeHtml(p.permitNumber)} <span class="text-[11px] font-extrabold text-orange-700">(${escapeHtml(p.type)})</span>
@@ -4678,11 +4675,10 @@
       const allAdminUsers = users.filter(u => u.active !== false && isAnyAdminAccount(u));
 
       for (const p of permits) {
-        if (!needsExpiryAlert(p, now)) continue;
+        if (!isPermitExpiringWithin2Days(p, now)) continue;
         const daysDiff = getPermitCalendarDaysDiff(p, now);
-        if (isNaN(daysDiff)) continue;
+        if (isNaN(daysDiff) || daysDiff < 0) continue;
 
-        const isAlreadyExpired = daysDiff < 0;
         const endDateStr = formatDateOnly(p.endDate || p.validUntil);
         const daysRemainingText = daysDiff === 0
           ? 'today at 12:00 AM / اليوم الساعة 12 منتصف الليل'
@@ -4698,12 +4694,8 @@
               id: holderNotifId,
               toUserId: p.holderId,
               toRole: 'USER',
-              title: isAlreadyExpired
-                ? `🚨 Expired Permit / تصريح منتهي: ${p.permitNumber}`
-                : `⏰ Expiring Within 2 Days / ينتهي خلال يومين: ${p.permitNumber}`,
-              body: isAlreadyExpired
-                ? `Permit ${p.permitNumber} (${p.type}) at ${p.location} expired on ${endDateStr} at 12:00 AM and is still not closed. Please renew or close it.`
-                : `Permit ${p.permitNumber} (${p.type}) at ${p.location} expires ${daysRemainingText} (End Date: ${endDateStr}). Please renew or close it.`,
+              title: `⏰ Expiring Within 2 Days / ينتهي خلال يومين: ${p.permitNumber}`,
+              body: `Permit ${p.permitNumber} (${p.type}) at ${p.location} expires ${daysRemainingText} (End Date: ${endDateStr}). Please renew or close it.`,
               ts: now,
               read: false
             };
@@ -4723,12 +4715,8 @@
               id: admNotifId,
               toUserId: adm.id,
               toRole: 'ADMIN',
-              title: isAlreadyExpired
-                ? `🚨 Coordinator Alert — Expired Permit (${p.permitNumber})`
-                : `⏰ Coordinator Alert — Expiring Soon (${p.permitNumber})`,
-              body: isAlreadyExpired
-                ? `Permit ${p.permitNumber} (${p.type}) at ${p.location} held by ${holderName} expired on ${endDateStr} at 12:00 AM (Unclosed).`
-                : `Permit ${p.permitNumber} (${p.type}) at ${p.location} held by ${holderName} expires ${daysRemainingText}.`,
+              title: `⏰ Coordinator Alert — Expiring Soon (${p.permitNumber})`,
+              body: `Permit ${p.permitNumber} (${p.type}) at ${p.location} held by ${holderName} expires ${daysRemainingText}.`,
               ts: now,
               read: false
             };
@@ -4745,12 +4733,8 @@
             id: broadcastAdminNotifId,
             toUserId: 'ADMIN_ALL',
             toRole: 'ADMIN',
-            title: isAlreadyExpired
-              ? `🚨 Expired Permit (${p.permitNumber})`
-              : `⏰ Permit Expiring Soon (${p.permitNumber})`,
-            body: isAlreadyExpired
-              ? `Permit ${p.permitNumber} (${p.type}) at ${p.location} held by ${holderName} expired on ${endDateStr} at 12:00 AM (Unclosed).`
-              : `Permit ${p.permitNumber} (${p.type}) at ${p.location} held by ${holderName} expires ${daysRemainingText}.`,
+            title: `⏰ Permit Expiring Soon (${p.permitNumber})`,
+            body: `Permit ${p.permitNumber} (${p.type}) at ${p.location} held by ${holderName} expires ${daysRemainingText}.`,
             ts: now,
             read: false
           };
@@ -4768,9 +4752,7 @@
 
           if (currentUser && (p.holderId === currentUser.id || isAnyAdminAccount(currentUser))) {
             showToast(
-              isAlreadyExpired
-                ? `🚨 تنبيه: التصريح ${p.permitNumber} (${p.location}) منتهي الصلاحية (${endDateStr}) ولم يُغلق!`
-                : `⏰ تنبيه: التصريح ${p.permitNumber} (${p.location}) ينتهي بتاريخ ${endDateStr} الساعة 12 منتصف الليل!`,
+              `⏰ تنبيه: التصريح ${p.permitNumber} (${p.location}) ينتهي بتاريخ ${endDateStr} الساعة 12 منتصف الليل!`,
               'warn'
             );
           }
