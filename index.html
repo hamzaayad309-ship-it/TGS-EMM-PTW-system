@@ -101,7 +101,7 @@
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
           <span class="font-bold text-emerald-700">● TGS EMM PTW Cloud Portal</span>
-          <span>Local / Ready</span>
+          <span id="login-sync-badge">Instant Sync</span>
         </div>
       </form>
     </div>
@@ -128,7 +128,7 @@
             </div>
             <div class="min-w-0 leading-tight">
               <div class="font-extrabold text-xs tracking-tight truncate text-white">TGS EMM PTW</div>
-              <div class="text-[10px] text-amber-300/90 font-semibold truncate">Control Suite</div>
+              <div id="sidebar-sync-status" class="text-[10px] text-emerald-400 font-semibold truncate">● Local Sync</div>
             </div>
           </div>
           <button type="button" onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-white text-lg font-bold cursor-pointer">&times;</button>
@@ -179,6 +179,12 @@
 
         <!-- Sidebar Utilities -->
         <div class="pt-3 border-t border-slate-800/80 space-y-2">
+          <button type="button" onclick="syncNowManual()"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-sky-950/70 hover:bg-sky-900/70 border border-sky-700/60 text-xs font-bold text-sky-200 flex items-center justify-between cursor-pointer transition">
+            <span class="flex items-center gap-2"><span>⚡</span><span>Sync Now</span></span>
+            <span id="sync-queue-pill" class="text-[10px] text-sky-300">Auto</span>
+          </button>
+
           <button type="button" onclick="openNotificationsModal(); toggleSidebar(false);"
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-200 flex items-center justify-between cursor-pointer transition">
             <span class="flex items-center gap-2"><span>🔔</span><span>Notifications</span></span>
@@ -222,6 +228,9 @@
               <h2 id="page-title" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">My Permits</h2>
               <span id="active-filter-badge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
                 ACTIVE
+              </span>
+              <span id="topbar-sync-chip" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                ⚡ Synced
               </span>
             </div>
             <p class="text-[11px] text-slate-500 truncate">Handover, Renewal &amp; Closure Operations</p>
@@ -408,9 +417,10 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="text-base font-extrabold text-slate-900">🛡️ System Administrator Control Panel</h3>
-                <p class="text-xs text-slate-500">Manage user accounts, permits, and restore files with exact match</p>
+                <p class="text-xs text-slate-500">Manage user accounts, Firebase cloud sync, and restore files with exact match</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openCloudConfigModal()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold cursor-pointer">☁️ Cloud Sync URL</button>
                 <button type="button" onclick="openMergeImportModal()" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer">♻️ Exact Restore Import</button>
                 <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-xs font-extrabold cursor-pointer">💾 Export JSON</button>
                 <button type="button" onclick="openCreateUserModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">➕ New User</button>
@@ -435,6 +445,30 @@
           </div>
         </section>
       </main>
+    </div>
+  </div>
+
+  <!-- Cloud Sync URL Modal -->
+  <div id="cloud-config-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">☁️ Instant Cloud Sync (Firebase RTDB)</h3>
+        <button type="button" onclick="closeModal('cloud-config-modal')" class="text-slate-400 hover:text-white text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="handleSaveCloudUrl(event)" class="p-6 space-y-4 text-xs">
+        <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-950 leading-relaxed">
+          أدخل رابط Firebase Realtime Database لمزامنة التصاريح فوراً عند إضافتها أو تعديلها بين جميع الأجهزة.
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Database URL</label>
+          <input id="cloud-db-url-input" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs outline-none focus:border-sky-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('cloud-config-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold shadow cursor-pointer">Save &amp; Sync Now</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -769,10 +803,14 @@
 
   <script>
     const STORAGE_KEY = 'ptw_system_state_restored_v1';
+    const CLOUD_URL_KEY = 'ptw_firebase_db_url_v1';
     let currentLang = 'en';
     let currentUser = null;
     let activeTab = 'my';
     let activeKpiQuickFilter = 'ACTIVE';
+    let stateVersion = Date.now();
+    let syncInFlight = false;
+    let pendingSyncTimer = null;
 
     let users = [
       { id: "usr_admin_master", fullName: "System Administrator", username: "admin", password: "hamzaadmin", role: "ADMIN", active: true, phone: "" },
@@ -824,6 +862,97 @@
     let notifications = [];
     const CERT_TYPES = ["Excavation Certificate", "Electrical isolation", "Mechanical isolation", "Confined spaces", "Scaffolding", "Radiographic"];
 
+    function getCloudDbUrl() {
+      try { return (localStorage.getItem(CLOUD_URL_KEY) || '').trim().replace(/\/+$/, ''); } catch (e) { return ''; }
+    }
+    function setSyncBadgeState(text, cls = 'bg-emerald-50 text-emerald-700 border-emerald-200') {
+      const chip = document.getElementById('topbar-sync-chip');
+      const side = document.getElementById('sidebar-sync-status');
+      if (chip) {
+        chip.textContent = text;
+        chip.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${cls}`;
+      }
+      if (side) side.textContent = text;
+    }
+
+    function openCloudConfigModal() {
+      if (!isMasterAdmin(currentUser)) return;
+      const inp = document.getElementById('cloud-db-url-input');
+      if (inp) inp.value = getCloudDbUrl();
+      openModal('cloud-config-modal');
+    }
+    function handleSaveCloudUrl(e) {
+      e.preventDefault();
+      if (!isMasterAdmin(currentUser)) return;
+      const url = (document.getElementById('cloud-db-url-input')?.value || '').trim().replace(/\/+$/, '');
+      try { localStorage.setItem(CLOUD_URL_KEY, url); } catch (err) {}
+      closeModal('cloud-config-modal');
+      syncStateNow(true);
+    }
+
+    async function pushStateToCloud() {
+      const baseUrl = getCloudDbUrl();
+      if (!baseUrl) return;
+      if (syncInFlight) {
+        clearTimeout(pendingSyncTimer);
+        pendingSyncTimer = setTimeout(() => pushStateToCloud(), 250);
+        return;
+      }
+      syncInFlight = true;
+      setSyncBadgeState('⏳ Syncing...', 'bg-amber-50 text-amber-800 border-amber-300');
+      try {
+        const payload = { version: stateVersion, updatedAt: Date.now(), users, permits, notifications };
+        const res = await fetch(`${baseUrl}/ptw_workspace.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setSyncBadgeState('⚡ Cloud Synced', 'bg-emerald-50 text-emerald-700 border-emerald-200');
+      } catch (err) {
+        setSyncBadgeState('⚠️ Local Only', 'bg-red-50 text-red-700 border-red-200');
+      } finally {
+        syncInFlight = false;
+      }
+    }
+
+    async function pullStateFromCloud(showMsg = false) {
+      const baseUrl = getCloudDbUrl();
+      if (!baseUrl) {
+        if (showMsg) showToast('تمت المزامنة المحلية (لم يتم ضبط رابط Firebase)', 'info');
+        return;
+      }
+      try {
+        const res = await fetch(`${baseUrl}/ptw_workspace.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || typeof data !== 'object') return;
+        const remoteVer = Number(data.version || data.updatedAt || 0);
+        if (remoteVer > stateVersion) {
+          stateVersion = remoteVer;
+          if (Array.isArray(data.users)) users = data.users;
+          if (Array.isArray(data.permits)) permits = data.permits;
+          if (Array.isArray(data.notifications)) notifications = data.notifications;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ users, permits, notifications, version: stateVersion })); } catch (e) {}
+          refreshAllUI();
+          if (showMsg) showToast('تم جلب أحدث التحديثات من السحابة', 'success');
+        } else if (showMsg) {
+          showToast('البيانات متطابقة ومحدثة', 'info');
+        }
+      } catch (e) {}
+    }
+
+    function syncStateNow(showMsg = false) {
+      stateVersion = Date.now();
+      saveLocalState();
+      pushStateToCloud();
+      if (showMsg) showToast('تمت مزامنة البيانات فوراً', 'success');
+    }
+    function syncNowManual() {
+      pullStateFromCloud(true);
+      pushStateToCloud();
+    }
+
     function resetFilters() {
       const s = document.getElementById('search-input');
       const l = document.getElementById('filter-location');
@@ -845,7 +974,9 @@
       bd.classList.toggle('hidden', !open);
     }
 
-    function saveLocalState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ users, permits, notifications })); } catch (e) {} }
+    function saveLocalState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ users, permits, notifications, version: stateVersion })); } catch (e) {}
+    }
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -854,6 +985,7 @@
         if (Array.isArray(data.users)) users = data.users;
         if (Array.isArray(data.permits)) permits = data.permits;
         if (Array.isArray(data.notifications)) notifications = data.notifications;
+        if (data.version) stateVersion = Number(data.version);
       } catch (e) {}
     }
 
@@ -938,6 +1070,7 @@
       document.getElementById('header-avatar').textContent = (found.fullName || 'U').charAt(0).toUpperCase();
       applyRoleVisibility();
       switchTab(isAdminAccount(found) ? 'all' : 'my');
+      pullStateFromCloud(false);
     }
     function handleLogout() { currentUser = null; document.getElementById('app-shell')?.classList.add('hidden'); document.getElementById('login-screen')?.classList.remove('hidden'); }
     function applyRoleVisibility() {
@@ -1054,10 +1187,13 @@
       p.endDate = document.getElementById('edit-permit-end-date').value;
       p.description = document.getElementById('edit-permit-desc').value.trim();
       p.supportingCertificates = collectEditSupportingCerts();
+      p.updatedAt = Date.now();
       p.logs = Array.isArray(p.logs) ? p.logs : [];
       p.logs.unshift({ actor: currentUser.fullName, action: `Edited permit details (${oldNum} -> ${p.permitNumber})`, ts: Date.now() });
       pushSystemNotification(`✏️ تعديل تصريح (${p.permitNumber})`, `قام ${currentUser.fullName} بتعديل التصريح.`, 'warn');
-      saveLocalState(); closeModal('edit-permit-modal'); refreshAllUI();
+      closeModal('edit-permit-modal');
+      refreshAllUI();
+      syncStateNow(false);
     }
     function deletePermit(id) {
       if (!canEditOrDeletePermit(currentUser)) { showToast('الحذف مسموح فقط لحساب مسؤول النظام وحسابات PTW Coordinator', 'error'); return; }
@@ -1067,7 +1203,8 @@
       if (!confirm(`تأكيد حذف التصريح ${p.permitNumber}؟`)) return;
       permits.splice(idx, 1);
       pushSystemNotification(`🗑️ حذف تصريح (${p.permitNumber})`, `قام ${currentUser.fullName} بحذف التصريح.`, 'error');
-      saveLocalState(); refreshAllUI();
+      refreshAllUI();
+      syncStateNow(false);
     }
 
     function openNewPermitModal() {
@@ -1147,9 +1284,10 @@
       const names = recipients.map(u => u.fullName);
       const certs = collectNewPermitCerts();
       const now = Date.now();
+      const permitNumber = document.getElementById('new-permit-number').value.trim();
       permits.unshift({
         id: 'ptw_' + now,
-        permitNumber: document.getElementById('new-permit-number').value.trim(),
+        permitNumber,
         type: document.getElementById('new-permit-type').value,
         status: recipients.length ? 'PENDING_HANDOVER' : 'ACTIVE',
         location: document.getElementById('new-permit-location').value.trim(),
@@ -1162,10 +1300,14 @@
         startDate: document.getElementById('new-permit-start-date').value,
         endDate: document.getElementById('new-permit-end-date').value,
         supportingCertificates: certs,
+        createdAt: now,
+        updatedAt: now,
         logs: [{ actor: currentUser.fullName, action: recipients.length ? `Issued permit and initiated handover to ${names.join(', ')}` : 'Issued permit', ts: now }]
       });
       if (!recipients.length) activeKpiQuickFilter = 'ACTIVE';
-      saveLocalState(); closeModal('new-permit-modal'); refreshAllUI(); showToast('Permit issued successfully', 'success');
+      closeModal('new-permit-modal');
+      refreshAllUI();
+      syncStateNow(true);
     }
     function openHandoverModal(id) {
       const p = permits.find(x => x.id === id);
@@ -1181,10 +1323,13 @@
       const recipients = getSelectedUsersFromSelect('handover-recipient-select');
       if (!p || !recipients.length) return;
       const names = recipients.map(u => u.fullName);
-      p.status = 'PENDING_HANDOVER'; p.lastHandoverFrom = currentUser.fullName; p.pendingToName = names.join(', '); p.pendingToNames = names;
+      p.status = 'PENDING_HANDOVER'; p.lastHandoverFrom = currentUser.fullName; p.pendingToName = names.join(', '); p.pendingToNames = names; p.updatedAt = Date.now();
       p.logs = Array.isArray(p.logs) ? p.logs : [];
       p.logs.unshift({ actor: currentUser.fullName, action: `Initiated custody handover to ${names.join(', ')}`, ts: Date.now() });
-      saveLocalState(); closeModal('handover-modal'); refreshAllUI(); showToast(`Handover sent to ${names.join(', ')}`, 'success');
+      closeModal('handover-modal');
+      refreshAllUI();
+      syncStateNow(false);
+      showToast(`Handover sent to ${names.join(', ')}`, 'success');
     }
     function acceptHandover(id) {
       const p = permits.find(x => x.id === id);
@@ -1194,10 +1339,12 @@
       const isIntended = pendingList.some(n => norm(n) === norm(currentUser.fullName) || norm(n) === norm(currentUser.username));
       if (!isIntended && !isAdminAccount(currentUser)) { showToast('فقط المستخدم المرسل إليه التصريح يمكنه الموافقة والاستلام', 'error'); return; }
       const acceptedBy = currentUser.fullName || p.pendingToName || 'User';
-      p.holderName = acceptedBy; p.pendingToName = ''; p.pendingToNames = []; p.status = 'ACTIVE';
+      p.holderName = acceptedBy; p.pendingToName = ''; p.pendingToNames = []; p.status = 'ACTIVE'; p.updatedAt = Date.now();
       p.logs = Array.isArray(p.logs) ? p.logs : [];
       p.logs.unshift({ actor: acceptedBy, action: `Accepted custody of permit ${p.permitNumber}`, ts: Date.now() });
-      saveLocalState(); refreshAllUI(); showToast('تمت الموافقة ونقل التصريح بنجاح', 'success');
+      refreshAllUI();
+      syncStateNow(false);
+      showToast('تمت الموافقة ونقل التصريح بنجاح', 'success');
     }
     function openClosureRequestModal(id) {
       const p = permits.find(x => x.id === id);
@@ -1223,10 +1370,13 @@
       if (!p) return;
       const notes = (document.getElementById('closure-notes')?.value || '').trim();
       const nowMs = Date.now();
-      p.status = 'CLOSED'; p.closedByName = currentUser.fullName; p.closedAt = nowMs; p.closureNotes = notes;
+      p.status = 'CLOSED'; p.closedByName = currentUser.fullName; p.closedAt = nowMs; p.closureNotes = notes; p.updatedAt = nowMs;
       p.logs = Array.isArray(p.logs) ? p.logs : [];
       p.logs.unshift({ actor: currentUser.fullName, action: `Closed permit${notes ? ' — ' + notes : ''}`, ts: nowMs });
-      saveLocalState(); closeModal('closure-request-modal'); refreshAllUI(); showToast(`تم إغلاق التصريح ${p.permitNumber}`, 'success');
+      closeModal('closure-request-modal');
+      refreshAllUI();
+      syncStateNow(false);
+      showToast(`تم إغلاق التصريح ${p.permitNumber}`, 'success');
     }
 
     function openCreateUserModal() { if (!isMasterAdmin(currentUser)) return; openModal('create-user-modal'); }
@@ -1234,7 +1384,7 @@
       e.preventDefault();
       if (!isMasterAdmin(currentUser)) return;
       users.push({ id: 'usr_' + Date.now(), fullName: document.getElementById('cu-fullname').value.trim(), username: document.getElementById('cu-username').value.trim(), password: document.getElementById('cu-password').value.trim(), phone: document.getElementById('cu-phone').value.trim(), role: document.getElementById('cu-role').value, active: true });
-      saveLocalState(); closeModal('create-user-modal'); refreshAllUI(); showToast('User created', 'success');
+      closeModal('create-user-modal'); refreshAllUI(); syncStateNow(false); showToast('User created', 'success');
     }
     function openEditUserModal(id) {
       if (!isMasterAdmin(currentUser)) return;
@@ -1260,7 +1410,7 @@
       u.phone = document.getElementById('eu-phone').value.trim();
       u.role = document.getElementById('eu-role').value;
       u.active = Boolean(document.getElementById('eu-active').checked);
-      saveLocalState(); closeModal('edit-user-modal'); refreshAllUI(); showToast('User updated', 'success');
+      closeModal('edit-user-modal'); refreshAllUI(); syncStateNow(false); showToast('User updated', 'success');
     }
 
     function openMergeImportModal() { if (!isMasterAdmin(currentUser)) return; openModal('merge-import-modal'); }
@@ -1281,7 +1431,8 @@
         users = Array.isArray(root.users) ? JSON.parse(JSON.stringify(root.users)) : [];
         permits = Array.isArray(root) ? JSON.parse(JSON.stringify(root)) : (Array.isArray(root.permits) ? JSON.parse(JSON.stringify(root.permits)) : []);
         notifications = Array.isArray(root.notifications) ? JSON.parse(JSON.stringify(root.notifications)) : [];
-        saveLocalState(); refreshAllUI();
+        refreshAllUI();
+        syncStateNow(false);
         const box = document.getElementById('merge-summary-box');
         if (box) { box.textContent = `تم الاستبدال المطابق: ${users.length} حساب • ${permits.length} تصريح • ${notifications.length} إشعار`; box.classList.remove('hidden'); }
         showToast('تم الاستبدال المطابق بنجاح', 'success');
@@ -1302,7 +1453,7 @@
       if (box) box.innerHTML = notifications.length ? notifications.map(n => `<div class="p-3 rounded-2xl border ${n.read ? 'bg-slate-50 border-slate-200' : 'bg-amber-50 border-amber-300'}"><div class="flex justify-between font-extrabold"><span>${escapeHtml(n.title)}</span><span class="text-[10px] text-slate-500">${n.ts ? new Date(n.ts).toLocaleString('en-GB') : ''}</span></div><div class="text-slate-700 mt-0.5">${escapeHtml(n.body)}</div></div>`).join('') : '<div class="text-center text-slate-400 py-4">No notifications</div>';
     }
     function openNotificationsModal() { renderNotificationsList(); openModal('notifications-modal'); }
-    function markAllNotificationsRead() { notifications.forEach(n => { n.read = true; }); saveLocalState(); renderNotificationsList(); }
+    function markAllNotificationsRead() { notifications.forEach(n => { n.read = true; }); syncStateNow(false); renderNotificationsList(); }
     function openAuditModal(id) {
       const p = permits.find(x => x.id === id);
       if (!p) return;
@@ -1356,7 +1507,6 @@
       const closedList = list.filter(p => p.status === 'CLOSED');
       const pendingList = list.filter(p => p.status === 'PENDING_HANDOVER');
 
-      // Handover & custody transfer records (including from -> to and timestamp)
       const handoverEntries = [];
       list.forEach(p => {
         const logs = Array.isArray(p.logs) ? p.logs : [];
@@ -1376,30 +1526,13 @@
             });
           }
         });
-        if (p.status === 'PENDING_HANDOVER' || p.lastHandoverFrom) {
-          handoverEntries.push({
-            ts: p.updatedAt || p.createdAt || 0,
-            timeStr: p.updatedAt ? new Date(p.updatedAt).toLocaleString('en-GB') : '-',
-            permitNumber: p.permitNumber || '-',
-            type: p.type || '-',
-            location: p.location || '-',
-            fromActor: p.lastHandoverFrom || p.issuedByName || '-',
-            toActor: p.pendingToName || p.holderName || '-',
-            action: p.status === 'PENDING_HANDOVER'
-              ? `Pending handover from ${p.lastHandoverFrom || p.issuedByName || '-'} to ${p.pendingToName || '-'}`
-              : `Current custody transferred to ${p.holderName || '-'}`
-          });
-        }
       });
       handoverEntries.sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
-      // Locations breakdown (count, names, permits count per location)
       const locationMap = new Map();
       list.forEach(p => {
         const locName = (p.location || 'Unspecified').trim() || 'Unspecified';
-        if (!locationMap.has(locName)) {
-          locationMap.set(locName, { name: locName, total: 0, active: 0, expiredUnclosed: 0, pending: 0, closed: 0 });
-        }
+        if (!locationMap.has(locName)) locationMap.set(locName, { name: locName, total: 0, active: 0, expiredUnclosed: 0, pending: 0, closed: 0 });
         const entry = locationMap.get(locName);
         entry.total++;
         if (p.status === 'CLOSED') entry.closed++;
@@ -1443,7 +1576,6 @@
             <img src="temp4cj(12-09-16-48-50).png" alt="OSS" onerror="this.style.display='none'" />
           </div>
         </div>
-
         <div class="kpis">
           <div class="kpi"><div class="lbl">Total Permits</div><div class="val">${list.length}</div></div>
           <div class="kpi"><div class="lbl">Active Permits</div><div class="val" style="color:#059669">${activeList.length}</div></div>
@@ -1452,28 +1584,15 @@
           <div class="kpi"><div class="lbl">Closed Permits</div><div class="val" style="color:#334155">${closedList.length}</div></div>
           <div class="kpi"><div class="lbl">Locations Count</div><div class="val" style="color:#4f46e5">${locationsStats.length}</div></div>
         </div>
-
-        <h2>1. Active Permits (${activeList.length})</h2>
-        ${renderPermitsTable(activeList, 'No active permits in this period.')}
-
-        <h2>2. Expired — Not Closed Permits (${expiredUnclosedList.length})</h2>
-        ${renderPermitsTable(expiredUnclosedList, 'No expired unclosed permits.')}
-
-        <h2>3. Pending Handover Permits (${pendingList.length})</h2>
-        ${renderPermitsTable(pendingList, 'No pending handovers.')}
-
-        <h2>4. Closed Permits (${closedList.length})</h2>
-        ${renderPermitsTable(closedList, 'No closed permits.')}
-
-        <h2>5. Work Locations Breakdown — Count, Names &amp; Permits (${locationsStats.length} Locations)</h2>
+        <h2>1. Active Permits (${activeList.length})</h2>${renderPermitsTable(activeList, 'No active permits in this period.')}
+        <h2>2. Expired — Not Closed Permits (${expiredUnclosedList.length})</h2>${renderPermitsTable(expiredUnclosedList, 'No expired unclosed permits.')}
+        <h2>3. Pending Handover Permits (${pendingList.length})</h2>${renderPermitsTable(pendingList, 'No pending handovers.')}
+        <h2>4. Closed Permits (${closedList.length})</h2>${renderPermitsTable(closedList, 'No closed permits.')}
+        <h2>5. Work Locations Breakdown (${locationsStats.length} Locations)</h2>
         <table><thead><tr><th>#</th><th>Location Name</th><th>Total Permits</th><th>Active</th><th>Expired (Unclosed)</th><th>Pending</th><th>Closed</th></tr></thead><tbody>${locationsStats.map((l, i) => `<tr><td>${i + 1}</td><td><strong>${escapeHtml(l.name)}</strong></td><td><strong>${l.total}</strong></td><td>${l.active}</td><td>${l.expiredUnclosed}</td><td>${l.pending}</td><td>${l.closed}</td></tr>`).join('') || '<tr><td colspan="7">No locations.</td></tr>'}</tbody></table>
-
-        <h2>6. Handover &amp; Custody Transfers Log (From → To + Timestamp)</h2>
+        <h2>6. Handover &amp; Custody Transfers Log</h2>
         <table><thead><tr><th>#</th><th>Date &amp; Time</th><th>Permit No</th><th>Type</th><th>Location</th><th>From / Actor</th><th>To / Recipient</th><th>Action Details</th></tr></thead><tbody>${handoverEntries.map((h, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(h.timeStr)}</td><td><strong>${escapeHtml(h.permitNumber)}</strong></td><td>${escapeHtml(h.type)}</td><td>${escapeHtml(h.location)}</td><td>${escapeHtml(h.fromActor)}</td><td>${escapeHtml(h.toActor)}</td><td>${escapeHtml(h.action)}</td></tr>`).join('') || '<tr><td colspan="8">No handover transfers recorded.</td></tr>'}</tbody></table>
-
-        <h2>7. All Permits Master Register (${list.length})</h2>
-        ${renderPermitsTable(list, 'No permits in this report.')}
-
+        <h2>7. All Permits Master Register (${list.length})</h2>${renderPermitsTable(list, 'No permits in this report.')}
         <script>window.print()<\/script>
       </body></html>`;
     }
@@ -1498,10 +1617,7 @@
       const canModify = canEditOrDeletePermit(currentUser);
 
       const badge = document.getElementById('active-filter-badge');
-      if (badge) {
-        badge.textContent = activeKpiQuickFilter;
-        badge.classList.remove('hidden');
-      }
+      if (badge) { badge.textContent = activeKpiQuickFilter; badge.classList.remove('hidden'); }
 
       const locSel = document.getElementById('filter-location');
       if (locSel) {
@@ -1621,6 +1737,7 @@
     }
 
     loadLocalState();
+    setInterval(() => { if (currentUser && getCloudDbUrl()) pullStateFromCloud(false); }, 4000);
   </script>
 </body>
 </html>
