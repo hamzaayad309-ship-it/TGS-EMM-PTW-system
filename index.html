@@ -1175,30 +1175,54 @@
     }
 
     function canEditPermits(user = currentUser) {
-      if (!user) return false;
-      if (isSystemAdmin(user)) return true;
-      return matchesCoordinatorName(user);
-    }
 
-    function canViewRegistry(user = currentUser) {
-      if (!user) return false;
-      return isSystemAdmin(user) || canEditPermits(user) || user.role === 'ADMIN' || user.role === 'HSE VIEWER';
-    }
+if (!user) return false;
 
-    function canViewAllPermits(user = currentUser) {
-      if (!user) return false;
-      return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
-    }
+if (isSystemAdmin(user)) return true;
 
-    function canClosePermit(user = currentUser) {
-      // السماح لجميع المستخدمين المسجلين بإغلاق/طلب إغلاق التصاريح
-      return !!user;
-    }
+return matchesCoordinatorName(user);
 
-    function canApproveClosure(user = currentUser) {
-      // الموافقة على الإغلاق حصراً لحساب مسؤول النظام أو حسابات TGS EMM PTW Coordinator فقط
-      if (!user) return false;
-      return isSystemAdmin(user) || matchesCoordinatorName(user);
+}
+
+
+
+function canViewRegistry(user = currentUser) {
+
+if (!user) return false;
+
+return isSystemAdmin(user) || canEditPermits(user) || user.role === 'ADMIN' || user.role === 'HSE VIEWER';
+
+}
+
+
+
+function canViewAllPermits(user = currentUser) {
+
+if (!user) return false;
+
+return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
+
+}
+
+
+
+function canApproveClosure(user = currentUser) {
+
+if (!user) return false;
+
+return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
+
+}
+
+
+
+function canEarlyRenewPermit(user = currentUser) {
+
+if (!user) return false;
+
+return isSystemAdmin(user) || isCoordinatorOrAdmin(user);
+
+
     }
 
     function canEarlyRenewPermit(user = currentUser) {
