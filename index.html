@@ -2781,14 +2781,38 @@ const SUPPORTING_CERT_KEYS = ['elec', 'mech', 'conf', 'scaf', 'rad', 'exc'];
       openModal('closure-request-modal');
     }
 
-    async function handleSubmitClosureRequest(e) {
+   function canClosePermit(user = currentUser) {
+      // السماح لجميع المستخدمين المسجلين بإغلاق التصاريح
+      return !!user;
+    }
+
+    function handleSubmitClosureRequest(e) {
       e.preventDefault();
-      if (!currentUser) return;
-      const permitId = document.getElementById('closure-permit-id').value;
-      const notes = document.getElementById('closure-notes').value.trim();
-      const fileInput = document.getElementById('closure-doc-photo');
-      const p = permits.find(x => x.id === permitId);
-      if (!p || !fileInput.files || !fileInput.files[0]) return;
+      const id = document.getElementById('closure-permit-id').value;
+      const p = permits.find(x => x.id === id);
+      if (!p || !canClosePermit(currentUser)) return;
+
+      const notes = (document.getElementById('closure-notes')?.value || '').trim();
+      const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 16);
+
+      p.status = 'CLOSED';
+      p.pendingToName = '';
+      p.closedByName = currentUser?.fullName || currentUser?.username || 'Unknown';
+      p.closedAt = nowStr;
+      p.closureNotes = notes;
+
+      p.logs = p.logs || [];
+      p.logs.push({
+        actor: p.closedByName,
+        action: notes ? `Closed permit (${notes})` : 'Closed permit',
+        ts: Date.now()
+      });
+
+      saveLocalState();
+      closeModal('closure-request-modal');
+      refreshAllUI();
+      showToast(`تم إغلاق التصريح ${p.permitNumber} بواسطة ${p.closedByName}`, 'success');
+    }
 
       const compressedPhoto = await compressImageDataUrl(fileInput.files[0]);
       const now = Date.now();
