@@ -1175,44 +1175,24 @@
     }
 
     function canEditPermits(user = currentUser) {
+      if (!user) return false;
+      if (isSystemAdmin(user)) return true;
+      return matchesCoordinatorName(user);
+    }
 
-if (!user) return false;
+    function canViewRegistry(user = currentUser) {
+      if (!user) return false;
+      return isSystemAdmin(user) || canEditPermits(user) || user.role === 'ADMIN' || user.role === 'HSE VIEWER';
+    }
 
-if (isSystemAdmin(user)) return true;
+    function canViewAllPermits(user = currentUser) {
+      if (!user) return false;
+      return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
+    }
 
-return matchesCoordinatorName(user);
-
-}
-
-function canViewRegistry(user = currentUser) {
-
-if (!user) return false;
-
-return isSystemAdmin(user) || canEditPermits(user) || user.role === 'ADMIN' || user.role === 'HSE VIEWER';
-
-}
-
-function canViewAllPermits(user = currentUser) {
-
-if (!user) return false;
-
-return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
-
-}
-
-function canApproveClosure(user = currentUser) {
-
-if (!user) return false;
-
-return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
-
-}
-
-function canEarlyRenewPermit(user = currentUser) {
-
-if (!user) return false;
-
-return isSystemAdmin(user) || isCoordinatorOrAdmin(user);
+    function canApproveClosure(user = currentUser) {
+      if (!user) return false;
+      return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
     }
 
     function canEarlyRenewPermit(user = currentUser) {
@@ -2116,9 +2096,8 @@ return isSystemAdmin(user) || isCoordinatorOrAdmin(user);
     let sigHasDrawn = false;
     let sigInitialized = false;
 
-   > const SUPPORTING_CERT_KEYS = ['elec', 'mech', 'conf', 'scaf', 'rad', 'exc'];
+> const SUPPORTING_CERT_KEYS = ['elec', 'mech', 'conf', 'scaf', 'rad', 'exc'];
 > ```
-
     function toggleSupportingCertificatesPanel() {
       const panel = document.getElementById('supporting-certificates-panel');
       const arrow = document.getElementById('sup-cert-arrow');
