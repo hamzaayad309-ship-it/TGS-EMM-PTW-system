@@ -2213,7 +2213,10 @@
       const description = document.getElementById('new-permit-desc').value.trim();
       const startDateStr = document.getElementById('new-permit-start-date').value;
       const endDateStr = document.getElementById('new-permit-end-date').value;
-      const handoverToId = document.getElementById('new-permit-handover-user').value;
+      const handoverSelect = document.getElementById('new-permit-handover-user');
+const selectedHandoverIds = handoverSelect
+  ? Array.from(handoverSelect.selectedOptions).map(opt => opt.value).filter(Boolean)
+  : [];
       const supportingCertificates = collectSupportingCertificates();
 
       if (!permitNumber || !location || !description || !startDateStr || !endDateStr) return;
