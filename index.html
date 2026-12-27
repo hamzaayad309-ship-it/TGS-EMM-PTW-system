@@ -1184,8 +1184,6 @@ return matchesCoordinatorName(user);
 
 }
 
-
-
 function canViewRegistry(user = currentUser) {
 
 if (!user) return false;
@@ -1193,8 +1191,6 @@ if (!user) return false;
 return isSystemAdmin(user) || canEditPermits(user) || user.role === 'ADMIN' || user.role === 'HSE VIEWER';
 
 }
-
-
 
 function canViewAllPermits(user = currentUser) {
 
@@ -1204,8 +1200,6 @@ return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN
 
 }
 
-
-
 function canApproveClosure(user = currentUser) {
 
 if (!user) return false;
@@ -1214,15 +1208,11 @@ return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN
 
 }
 
-
-
 function canEarlyRenewPermit(user = currentUser) {
 
 if (!user) return false;
 
 return isSystemAdmin(user) || isCoordinatorOrAdmin(user);
-
-
     }
 
     function canEarlyRenewPermit(user = currentUser) {
