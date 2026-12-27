@@ -1190,9 +1190,15 @@
       return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
     }
 
+    function canClosePermit(user = currentUser) {
+      // السماح لجميع المستخدمين المسجلين بإغلاق/طلب إغلاق التصاريح
+      return !!user;
+    }
+
     function canApproveClosure(user = currentUser) {
+      // الموافقة على الإغلاق حصراً لحساب مسؤول النظام أو حسابات TGS EMM PTW Coordinator فقط
       if (!user) return false;
-      return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
+      return isSystemAdmin(user) || matchesCoordinatorName(user);
     }
 
     function canEarlyRenewPermit(user = currentUser) {
