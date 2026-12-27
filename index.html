@@ -1195,9 +1195,19 @@
       return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
     }
 
-    function canApproveClosure(user = currentUser) {
+   function canApproveClosure(user = currentUser) {
+      // الموافقة على الإغلاق حصراً لحساب مسؤول النظام أو حسابات TGS EMM PTW Coordinator
       if (!user) return false;
-      return isSystemAdmin(user) || isCoordinatorOrAdmin(user) || user.role === 'ADMIN';
+      const username = String(user.username || '').trim().toLowerCase();
+      const fullName = String(user.fullName || '').trim().toLowerCase();
+      const isMaster = user.id === 'usr_admin_master';
+      const isCoordinator = fullName.includes('tgs emm ptw coordinator') || username.includes('tgs emm ptw coordinator');
+      return isMaster || isCoordinator;
+    }
+
+    function canClosePermit(user = currentUser) {
+      // السماح لجميع المستخدمين المسجلين ببدء/طلب إغلاق التصريح
+      return !!user;
     }
 
     function canEarlyRenewPermit(user = currentUser) {
