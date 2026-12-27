@@ -549,6 +549,15 @@
               <input id="sup-num-rad" type="text" disabled placeholder="Cert. No."
                 class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400" />
             </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                <input id="sup-chk-exc" type="checkbox" value="Excavation Certificate" onchange="toggleSupCertInput('exc')" class="w-4 h-4 accent-indigo-600" />
+                <span>Excavation Certificate</span>
+              </label>
+              <input id="sup-num-exc" type="text" disabled placeholder="Cert. No."
+                class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400" />
+            </div>
           </div>
         </div>
 
@@ -2087,8 +2096,8 @@
     let sigHasDrawn = false;
     let sigInitialized = false;
 
-    const SUPPORTING_CERT_KEYS = ['elec', 'mech', 'conf', 'scaf', 'rad'];
-
+> const SUPPORTING_CERT_KEYS = ['elec', 'mech', 'conf', 'scaf', 'rad', 'exc'];
+> ```
     function toggleSupportingCertificatesPanel() {
       const panel = document.getElementById('supporting-certificates-panel');
       const arrow = document.getElementById('sup-cert-arrow');
